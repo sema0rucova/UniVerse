@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.profile.ProfileFragment">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/topbox"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintHeight_percent="0.1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintHeight_percent="0.9"
+        android:padding="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/topbox">
+
+        <TextView
+            android:id="@+id/title_user_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Kullanıcı Bilgileri"
+            android:gravity="center"
+            android:textSize="24dp"
+            android:textStyle="bold"
+            android:textColor="#101a38"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+
+            />
+
+        <TextView
+            android:id="@+id/text_name"
+            android:text="Ad : "
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="20dp"
+            android:layout_marginTop="16dp"
+            android:textColor="#101a38"
+            android:gravity="center"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/title_user_info"/>
+
+        <TextView
+            android:id="@+id/text_surname"
+            android:text="Soyad : "
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="20dp"
+            android:textColor="#101a38"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_name"/>
+
+        <TextView
+            android:id="@+id/text_studentId"
+            android:text="Öğrenci Numarası : "
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="20dp"
+            android:textColor="#101a38"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_surname"/>
+
+        <TextView
+            android:id="@+id/text_email"
+            android:text="E-posta : "
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="20dp"
+            android:textColor="#101a38"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_studentId"/>
+
+        <TextView
+            android:id="@+id/text_password"
+            android:text="Şifre : "
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="20dp"
+            android:textColor="#101a38"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_email"/>
+
+        <TextView
+            android:id="@+id/text_database_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textSize="20dp"
+            android:layout_marginTop="16dp"
+            android:textColor="#101a38"
+            app:layout_constraintStart_toEndOf="@id/text_name"
+            app:layout_constraintTop_toBottomOf="@id/title_user_info" />
+
+        <TextView
+            android:id="@+id/text_database_surname"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textSize="20dp"
+            android:textColor="#101a38"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toEndOf="@id/text_surname"
+            app:layout_constraintTop_toBottomOf="@id/text_database_name" />
+
+        <TextView
+            android:id="@+id/text_database_studentId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:textSize="20dp"
+            android:textColor="#101a38"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toEndOf="@id/text_studentId"
+            app:layout_constraintTop_toBottomOf="@id/text_database_surname" />
+
+        <TextView
+            android:id="@+id/text_database_email"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:textSize="20dp"
+            android:textColor="#101a38"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toEndOf="@id/text_email"
+            app:layout_constraintTop_toBottomOf="@id/text_database_studentId" />
+
+        <TextView
+            android:id="@+id/text_database_password"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:textSize="20dp"
+            android:textColor="#101a38"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toEndOf="@id/text_password"
+            app:layout_constraintTop_toBottomOf="@id/text_database_email" />
+
+        <ImageButton
+            android:id="@+id/visible_notvisible"
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:layout_marginStart="12dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Göster / Gizle"
+            android:scaleType="centerInside"
+            android:src="@drawable/isnotvisible"
+            app:layout_constraintBottom_toBottomOf="@+id/text_database_password"
+            app:layout_constraintStart_toEndOf="@+id/text_database_password"
+            app:layout_constraintTop_toTopOf="@id/text_database_password" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
