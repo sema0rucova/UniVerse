@@ -53,7 +53,7 @@ public class LoginActivity extends AppCompatActivity {
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item,
-                new String[]{"Üniversite Seç", "Gazi Üniversitesi"});
+                new String[]{"Üniversite Seçiniz", "Gazi Üniversitesi"});
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         universitySpinner.setAdapter(adapter);
 

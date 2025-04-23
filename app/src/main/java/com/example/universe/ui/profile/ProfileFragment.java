@@ -1,33 +1,124 @@
 package com.example.universe.ui.profile;
 
 import android.os.Bundle;
+import android.transition.ChangeBounds;
+import android.transition.Fade;
+import android.transition.TransitionManager;
+import android.transition.TransitionSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.universe.databinding.FragmentHomeBinding;
+import com.example.universe.R;
 import com.example.universe.databinding.FragmentProfileBinding;
 
 public class ProfileFragment extends Fragment {
 
     private FragmentProfileBinding binding;
+    private boolean isUserInfoExpanded = false;
+    private boolean isPasswordSectionExpanded = false;
 
+    @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
+
         ProfileViewModel profileViewModel =
                 new ViewModelProvider(this).get(ProfileViewModel.class);
 
         binding = FragmentProfileBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        final TextView textView = binding.textDatabaseName;
-        profileViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
+        profileViewModel.getText().observe(getViewLifecycleOwner(), text -> binding.textDatabaseName.setText(text));
+
+        // Başlangıçta her şeyi gizle
+        hideUserDetails();
+        hidePasswordSection();
+
+        // Kullanıcı bilgileri aç/kapa animasyonu
+        binding.userDown.setOnClickListener(v -> {
+            TransitionManager.beginDelayedTransition((ViewGroup) binding.getRoot(), createTransition());
+            if (isUserInfoExpanded) {
+                hideUserDetails();
+                binding.userDown.setImageResource(R.drawable.down);
+            } else {
+                showUserDetails();
+                binding.userDown.setImageResource(R.drawable.up);
+            }
+            isUserInfoExpanded = !isUserInfoExpanded;
+        });
+
+        // Şifre değiştirme kutusu aç/kapa animasyonu
+        binding.passwordDown.setOnClickListener(v -> {
+            TransitionManager.beginDelayedTransition((ViewGroup) binding.getRoot(), createTransition());
+            if (isPasswordSectionExpanded) {
+                hidePasswordSection();
+                binding.passwordDown.setImageResource(R.drawable.down);
+            } else {
+                showPasswordSection();
+                binding.passwordDown.setImageResource(R.drawable.up);
+            }
+            isPasswordSectionExpanded = !isPasswordSectionExpanded;
+        });
+
         return root;
+    }
+
+    private TransitionSet createTransition() {
+        TransitionSet set = new TransitionSet();
+        set.setOrdering(TransitionSet.ORDERING_TOGETHER);
+        set.addTransition(new ChangeBounds());
+        set.addTransition(new Fade(Fade.IN));
+        set.addTransition(new Fade(Fade.OUT));
+        set.setDuration(300); // Geçiş süresi (ms)
+        return set;
+    }
+
+    private void hideUserDetails() {
+        binding.textName.setVisibility(View.GONE);
+        binding.textDatabaseName.setVisibility(View.GONE);
+        binding.textSurname.setVisibility(View.GONE);
+        binding.textDatabaseSurname.setVisibility(View.GONE);
+        binding.textStudentId.setVisibility(View.GONE);
+        binding.textDatabaseStudentId.setVisibility(View.GONE);
+        binding.textEmail.setVisibility(View.GONE);
+        binding.textDatabaseEmail.setVisibility(View.GONE);
+        binding.textPassword.setVisibility(View.GONE);
+        binding.textDatabasePassword.setVisibility(View.GONE);
+    }
+
+    private void showUserDetails() {
+        binding.textName.setVisibility(View.VISIBLE);
+        binding.textDatabaseName.setVisibility(View.VISIBLE);
+        binding.textSurname.setVisibility(View.VISIBLE);
+        binding.textDatabaseSurname.setVisibility(View.VISIBLE);
+        binding.textStudentId.setVisibility(View.VISIBLE);
+        binding.textDatabaseStudentId.setVisibility(View.VISIBLE);
+        binding.textEmail.setVisibility(View.VISIBLE);
+        binding.textDatabaseEmail.setVisibility(View.VISIBLE);
+        binding.textPassword.setVisibility(View.VISIBLE);
+        binding.textDatabasePassword.setVisibility(View.VISIBLE);
+    }
+
+    private void hidePasswordSection() {
+        binding.edittextName.setVisibility(View.GONE);
+        binding.edittextSurname.setVisibility(View.GONE);
+        binding.edittextEmail.setVisibility(View.GONE);
+        binding.edittextOldpassword.setVisibility(View.GONE);
+        binding.edittextNewpassword.setVisibility(View.GONE);
+        binding.resetPassword.setVisibility(View.GONE);
+    }
+
+    private void showPasswordSection() {
+        binding.edittextName.setVisibility(View.VISIBLE);
+        binding.edittextSurname.setVisibility(View.VISIBLE);
+        binding.edittextEmail.setVisibility(View.VISIBLE);
+        binding.edittextOldpassword.setVisibility(View.VISIBLE);
+        binding.edittextNewpassword.setVisibility(View.VISIBLE);
+        binding.resetPassword.setVisibility(View.VISIBLE);
     }
 
     @Override
