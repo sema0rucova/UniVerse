@@ -171,27 +171,6 @@
                 app:layout_constraintStart_toEndOf="@id/text_email"
                 app:layout_constraintTop_toBottomOf="@id/text_database_studentId" />
 
-            <TextView
-                android:id="@+id/text_password"
-                android:text="Şifre : "
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="20dp"
-                android:textColor="#101a38"
-                android:layout_marginTop="12dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/text_email" />
-
-            <TextView
-                android:id="@+id/text_database_password"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="20dp"
-                android:textColor="#101a38"
-                android:layout_marginTop="12dp"
-                app:layout_constraintStart_toEndOf="@id/text_password"
-                app:layout_constraintTop_toBottomOf="@id/text_database_email" />
-
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -245,29 +224,6 @@
                 app:layout_constraintBottom_toBottomOf="@id/reset_password_text"
                 app:layout_constraintStart_toEndOf="@id/reset_password_text" />
 
-            <EditText
-                android:id="@+id/edittext_name"
-                android:hint="Ad"
-                android:inputType="textPersonName"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                app:layout_constraintWidth_percent="0.48"
-                android:textColor="#101a38"
-                android:layout_marginTop="16dp"
-                app:layout_constraintTop_toBottomOf="@id/reset_password_text"
-                app:layout_constraintStart_toStartOf="parent" />
-
-            <EditText
-                android:id="@+id/edittext_surname"
-                android:hint="Soyad"
-                android:inputType="textPersonName"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                app:layout_constraintWidth_percent="0.48"
-                android:textColor="#101a38"
-                android:layout_marginTop="12dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/reset_password_text" />
 
             <EditText
                 android:id="@+id/edittext_email"
@@ -276,10 +232,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:textColor="#101a38"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/edittext_surname" />
+                app:layout_constraintTop_toBottomOf="@id/reset_password_text" />
 
             <EditText
                 android:id="@+id/edittext_oldpassword"

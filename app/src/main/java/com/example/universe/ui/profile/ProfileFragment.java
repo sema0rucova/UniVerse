@@ -86,8 +86,6 @@ public class ProfileFragment extends Fragment {
         binding.textDatabaseStudentId.setVisibility(View.GONE);
         binding.textEmail.setVisibility(View.GONE);
         binding.textDatabaseEmail.setVisibility(View.GONE);
-        binding.textPassword.setVisibility(View.GONE);
-        binding.textDatabasePassword.setVisibility(View.GONE);
     }
 
     private void showUserDetails() {
@@ -99,13 +97,9 @@ public class ProfileFragment extends Fragment {
         binding.textDatabaseStudentId.setVisibility(View.VISIBLE);
         binding.textEmail.setVisibility(View.VISIBLE);
         binding.textDatabaseEmail.setVisibility(View.VISIBLE);
-        binding.textPassword.setVisibility(View.VISIBLE);
-        binding.textDatabasePassword.setVisibility(View.VISIBLE);
     }
 
     private void hidePasswordSection() {
-        binding.edittextName.setVisibility(View.GONE);
-        binding.edittextSurname.setVisibility(View.GONE);
         binding.edittextEmail.setVisibility(View.GONE);
         binding.edittextOldpassword.setVisibility(View.GONE);
         binding.edittextNewpassword.setVisibility(View.GONE);
@@ -113,8 +107,6 @@ public class ProfileFragment extends Fragment {
     }
 
     private void showPasswordSection() {
-        binding.edittextName.setVisibility(View.VISIBLE);
-        binding.edittextSurname.setVisibility(View.VISIBLE);
         binding.edittextEmail.setVisibility(View.VISIBLE);
         binding.edittextOldpassword.setVisibility(View.VISIBLE);
         binding.edittextNewpassword.setVisibility(View.VISIBLE);
