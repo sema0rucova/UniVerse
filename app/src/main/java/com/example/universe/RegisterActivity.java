@@ -14,10 +14,16 @@ import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+import java.util.HashMap;
+import java.util.Map;
+
 
 public class RegisterActivity extends AppCompatActivity {
 
-    EditText emailEditText, studentIdEditText, passwordEditText, confirmPasswordEditText;
+    EditText emailEditText, studentIdEditText, passwordEditText, confirmPasswordEditText, nameEditText, surnameEditText;
     Button registerButton;
     TextView loginTextView;
 
@@ -28,6 +34,8 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
+        nameEditText= findViewById(R.id.nameEditText);
+        surnameEditText=findViewById(R.id.surnameEditText);
         emailEditText = findViewById(R.id.emailEditText);
         studentIdEditText = findViewById(R.id.studentIdEditText);
         passwordEditText = findViewById(R.id.passwordEditText);
@@ -38,19 +46,21 @@ public class RegisterActivity extends AppCompatActivity {
         auth = FirebaseAuth.getInstance();
 
         registerButton.setOnClickListener(v -> {
+            String name = nameEditText.getText().toString().trim();
+            String surname = surnameEditText.getText().toString().trim();
             String email = emailEditText.getText().toString().trim();
             String studentId = studentIdEditText.getText().toString().trim();
             String password = passwordEditText.getText().toString();
             String confirmPassword = confirmPasswordEditText.getText().toString();
 
-            if (email.isEmpty() || studentId.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+            if (email.isEmpty() || name.isEmpty() || surname.isEmpty() || studentId.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
                 Toast.makeText(this, "Lütfen tüm alanları doldurun.", Toast.LENGTH_SHORT).show();
             } else if (!password.equals(confirmPassword)) {
                 Toast.makeText(this, "Şifreler uyuşmuyor.", Toast.LENGTH_SHORT).show();
             } else if (!isValidEmail(email)) {
                 Toast.makeText(this, "Geçerli bir Gazi e-posta adresi girin. (@gazi.edu.tr)", Toast.LENGTH_SHORT).show();
             } else {
-                registerUser(email, password);
+                registerUser(name,surname,email, password);
             }
         });
 
@@ -65,21 +75,32 @@ public class RegisterActivity extends AppCompatActivity {
         return email.endsWith("@gazi.edu.tr");
     }
 
-    private void registerUser(String email, String password) {
+    private void registerUser(String name, String surname, String email, String password) {
         auth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(RegisterActivity.this, new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        if (task.isSuccessful()) {
-                            Toast.makeText(RegisterActivity.this, "Kayıt başarılı!", Toast.LENGTH_SHORT).show();
-                            // Go to login screen
-                            Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-                            startActivity(intent);
-                            finish();
-                        } else {
-                            Toast.makeText(RegisterActivity.this, "Kayıt başarısız: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
-                        }
+                .addOnCompleteListener(RegisterActivity.this, task -> {
+                    if (task.isSuccessful()) {
+                        String userId = auth.getCurrentUser().getUid();
+
+                        DatabaseReference reference = FirebaseDatabase.getInstance().getReference("Users");
+                        Map<String, Object> userMap = new HashMap<>();
+                        userMap.put("name", name);
+                        userMap.put("surname", surname);
+                        userMap.put("email", email);
+
+                        reference.child(userId).setValue(userMap).addOnCompleteListener(dbTask -> {
+                            if (dbTask.isSuccessful()) {
+                                Toast.makeText(RegisterActivity.this, "Kayıt başarılı!", Toast.LENGTH_SHORT).show();
+                                startActivity(new Intent(RegisterActivity.this, LoginActivity.class));
+                                finish();
+                            } else {
+                                Toast.makeText(RegisterActivity.this, "Veritabanı hatası: " + dbTask.getException().getMessage(), Toast.LENGTH_LONG).show();
+                            }
+                        });
+
+                    } else {
+                        Toast.makeText(RegisterActivity.this, "Kayıt başarısız: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
                     }
                 });
     }
+
 }
