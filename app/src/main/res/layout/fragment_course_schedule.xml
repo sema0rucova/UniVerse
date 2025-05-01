@@ -123,7 +123,7 @@
 
         <!-- (Varsa) Menü başlığı gibi başka şeyler buraya -->
         <TextView
-            android:id="@+id/text_menu"
+            android:id="@+id/text_course_schedule"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
