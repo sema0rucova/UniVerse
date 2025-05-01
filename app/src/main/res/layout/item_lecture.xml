@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:padding="12dp">
+
+    <!-- Ders Saatleri -->
+    <TextView
+        android:id="@+id/text_lecture_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="09:30 - 12:20"
+        android:textSize="14dp"
+        android:textColor="#888888"
+        app:layout_constraintTop_toTopOf="@id/text_align"
+        app:layout_constraintBottom_toBottomOf="@id/text_align"
+        app:layout_constraintEnd_toStartOf="@id/text_align" />
+
+    <TextView
+        android:id="@+id/text_align"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=" "
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        />
+
+    <!-- Ders Adı -->
+    <TextView
+        android:id="@+id/text_lecture_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Matematik"
+        android:textSize="16dp"
+        android:textStyle="bold"
+        android:textColor="@android:color/black"
+        app:layout_constraintTop_toTopOf="@id/text_align"
+        app:layout_constraintBottom_toBottomOf="@id/text_align"
+        app:layout_constraintStart_toEndOf="@id/text_align" />
+
+    <!-- Ayırıcı Çizgi -->
+    <View
+        android:id="@+id/line_separator"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="#D3D3D3"
+        app:layout_constraintTop_toBottomOf="@id/text_lecture_time"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="8dp" />
+</androidx.constraintlayout.widget.ConstraintLayout>
