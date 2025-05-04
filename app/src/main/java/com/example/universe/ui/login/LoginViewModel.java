@@ -7,6 +7,7 @@ import android.widget.Toast;
 
 import androidx.lifecycle.ViewModel;
 
+import com.example.universe.AuthActivity;
 import com.example.universe.MainActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
@@ -31,22 +32,28 @@ public class LoginViewModel extends ViewModel {
                     usersRef.child(userId).get().addOnSuccessListener(dataSnapshot -> {
                         if (dataSnapshot.exists()) {
                             String storedUniversity = dataSnapshot.child("university").getValue(String.class);
-                            if (storedUniversity != null && storedUniversity.equals(selectedUniversity)) {
-                                // Successful login
-                                if (sharedPreferences == null) {
-                                    sharedPreferences = context.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE);
-                                }
-                                SharedPreferences.Editor editor = sharedPreferences.edit();
-                                editor.putBoolean("remember_me", true);
-                                editor.putString("email", email);
-                                editor.putString("password", password);
-                                editor.apply();
-
-                                Toast.makeText(context, "Giriş başarılı!", Toast.LENGTH_SHORT).show();
-                                context.startActivity(new Intent(context, MainActivity.class));
-                            } else {
-                                Toast.makeText(context, "Seçilen üniversite ile eşleşen kullanıcı bulunamadı.", Toast.LENGTH_SHORT).show();
+                            // Yorum satırına aldık
+                            // if (storedUniversity != null && storedUniversity.equals(selectedUniversity)) {
+                            //     // Successful login
+                            if (sharedPreferences == null) {
+                                sharedPreferences = context.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE);
                             }
+                            SharedPreferences.Editor editor = sharedPreferences.edit();
+                            editor.putBoolean("remember_me", true);
+                            editor.putString("email", email);
+                            editor.putString("password", password);
+                            editor.apply();
+
+                            Toast.makeText(context, "Giriş başarılı!", Toast.LENGTH_SHORT).show();
+                            context.startActivity(new Intent(context, MainActivity.class));
+
+                            // AuthActivity'yi kapat
+                            if (context instanceof AuthActivity) {
+                                ((AuthActivity) context).finish();
+                            }
+                            // } else {
+                            //     Toast.makeText(context, "Seçilen üniversite ile eşleşen kullanıcı bulunamadı.", Toast.LENGTH_SHORT).show();
+                            // }
                         }
                     });
                 })

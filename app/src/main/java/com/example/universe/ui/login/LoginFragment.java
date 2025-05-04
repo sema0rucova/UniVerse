@@ -16,9 +16,12 @@ import android.widget.Toast;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.universe.AuthActivity;
 import com.example.universe.ForgotPasswordActivity;
 import com.example.universe.R;
 import com.example.universe.RegisterActivity;
+import com.example.universe.ui.forgot_password.ForgotPasswordFragment;
+import com.example.universe.ui.register.RegisterFragment;
 
 public class LoginFragment extends Fragment {
 
@@ -67,16 +70,17 @@ public class LoginFragment extends Fragment {
             loginViewModel.loginUser(email, password, selectedUniversity, getContext());
         });
 
+        // LoginFragment içindeki onClickListener'lardan
         TextView registerLink = view.findViewById(R.id.register_link);
         registerLink.setOnClickListener(v -> {
-            // Navigate to Register Activity
-            startActivity(new Intent(getContext(), RegisterActivity.class));
+            // AuthActivity'den RegisterFragment'ı açıyoruz
+            ((AuthActivity) getActivity()).navigateToRegister();
         });
 
         TextView forgotPasswordLink = view.findViewById(R.id.forgot_password_link);
         forgotPasswordLink.setOnClickListener(v -> {
-            // Navigate to Forgot Password Activity
-            startActivity(new Intent(getContext(), ForgotPasswordActivity.class));
+            // AuthActivity'den ForgotPasswordFragment'ı açıyoruz
+            ((AuthActivity) getActivity()).navigateToForgotPassword();
         });
 
         return view;

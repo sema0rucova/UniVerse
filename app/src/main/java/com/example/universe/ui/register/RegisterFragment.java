@@ -14,8 +14,10 @@ import android.widget.Toast;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.universe.AuthActivity;
 import com.example.universe.LoginActivity;
 import com.example.universe.R;
+import com.example.universe.ui.login.LoginFragment;
 
 public class RegisterFragment extends Fragment {
 
@@ -66,10 +68,12 @@ public class RegisterFragment extends Fragment {
 
         // Login TextView OnClickListener
         loginTextView.setOnClickListener(v -> {
-            // Redirect to Login Activity
-            startActivity(new Intent(getActivity(), LoginActivity.class));
-            getActivity().finish();
+            if (getActivity() instanceof AuthActivity) {
+                ((AuthActivity) getActivity()).navigateToLogin();
+            }
         });
+
+
 
         return view;
     }

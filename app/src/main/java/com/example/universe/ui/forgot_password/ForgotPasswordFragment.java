@@ -12,9 +12,12 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.universe.AuthActivity;
 import com.example.universe.LoginActivity;
+import com.example.universe.R;
 import com.example.universe.databinding.FragmentForgotPasswordBinding;
 import com.example.universe.ui.forgot_password.ForgotPasswordViewModel;
+import com.example.universe.ui.login.LoginFragment;
 
 public class ForgotPasswordFragment extends Fragment {
 
@@ -40,9 +43,11 @@ public class ForgotPasswordFragment extends Fragment {
             viewModel.resetPassword(email, oldPassword, newPassword);
         });
 
+        // Back to Login Button (Fragment ile LoginActivity'ye yönlendirme)
         binding.backToLogin.setOnClickListener(v -> {
-            startActivity(new Intent(requireActivity(), LoginActivity.class));
-            requireActivity().finish();
+            if (getActivity() instanceof AuthActivity) {
+                ((AuthActivity) getActivity()).navigateToLogin();
+            }
         });
 
         viewModel.toastMessage.observe(getViewLifecycleOwner(), msg -> {
