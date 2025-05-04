@@ -99,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
                         editor.clear();
                         editor.apply();
 
-                        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                        Intent intent = new Intent(MainActivity.this, AuthActivity.class);
                         startActivity(intent);
                         finish();
                     })

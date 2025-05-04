@@ -6,7 +6,7 @@ import android.widget.Toast;
 
 import androidx.lifecycle.ViewModel;
 
-import com.example.universe.LoginActivity;
+import com.example.universe.AuthActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -38,7 +38,9 @@ public class RegisterViewModel extends ViewModel {
                             .addOnSuccessListener(aVoid -> {
                                 Toast.makeText(context, "Kayıt başarılı!", Toast.LENGTH_SHORT).show();
                                 // Giriş ekranına yönlendirme
-                                context.startActivity(new Intent(context, LoginActivity.class));
+                                Intent intent = new Intent(context, AuthActivity.class);
+                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                context.startActivity(intent);
                             })
                             .addOnFailureListener(e -> {
                                 Toast.makeText(context, "Veri kaydı başarısız: " + e.getMessage(), Toast.LENGTH_SHORT).show();

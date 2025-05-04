@@ -1,6 +1,5 @@
 package com.example.universe.ui.login;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,11 +16,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.universe.AuthActivity;
-import com.example.universe.ForgotPasswordActivity;
 import com.example.universe.R;
-import com.example.universe.RegisterActivity;
-import com.example.universe.ui.forgot_password.ForgotPasswordFragment;
-import com.example.universe.ui.register.RegisterFragment;
 
 public class LoginFragment extends Fragment {
 
@@ -52,10 +47,12 @@ public class LoginFragment extends Fragment {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         universitySpinner.setAdapter(adapter);
 
+        // Login button click
         loginButton.setOnClickListener(v -> {
             String email = emailInput.getText().toString().trim();
             String password = passwordInput.getText().toString().trim();
             String selectedUniversity = universitySpinner.getSelectedItem().toString();
+            boolean rememberMeChecked = rememberMe.isChecked(); // <-- checkbox kontrolü
 
             if (selectedUniversity.equals("Üniversite Seçiniz")) {
                 Toast.makeText(getContext(), "Lütfen bir üniversite seçiniz.", Toast.LENGTH_SHORT).show();
@@ -67,21 +64,15 @@ public class LoginFragment extends Fragment {
                 return;
             }
 
-            loginViewModel.loginUser(email, password, selectedUniversity, getContext());
+            loginViewModel.loginUser(email, password, selectedUniversity, rememberMeChecked, getContext());
         });
 
-        // LoginFragment içindeki onClickListener'lardan
+        // Navigation links
         TextView registerLink = view.findViewById(R.id.register_link);
-        registerLink.setOnClickListener(v -> {
-            // AuthActivity'den RegisterFragment'ı açıyoruz
-            ((AuthActivity) getActivity()).navigateToRegister();
-        });
+        registerLink.setOnClickListener(v -> ((AuthActivity) getActivity()).navigateToRegister());
 
         TextView forgotPasswordLink = view.findViewById(R.id.forgot_password_link);
-        forgotPasswordLink.setOnClickListener(v -> {
-            // AuthActivity'den ForgotPasswordFragment'ı açıyoruz
-            ((AuthActivity) getActivity()).navigateToForgotPassword();
-        });
+        forgotPasswordLink.setOnClickListener(v -> ((AuthActivity) getActivity()).navigateToForgotPassword());
 
         return view;
     }

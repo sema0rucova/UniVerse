@@ -1,6 +1,5 @@
 package com.example.universe.ui.register;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,9 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.universe.AuthActivity;
-import com.example.universe.LoginActivity;
 import com.example.universe.R;
-import com.example.universe.ui.login.LoginFragment;
 
 public class RegisterFragment extends Fragment {
 

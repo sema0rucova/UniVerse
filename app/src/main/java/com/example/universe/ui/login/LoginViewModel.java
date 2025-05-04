@@ -24,36 +24,35 @@ public class LoginViewModel extends ViewModel {
         usersRef = FirebaseDatabase.getInstance().getReference("Users");
     }
 
-    public void loginUser(String email, String password, String selectedUniversity, Context context) {
+    public void loginUser(String email, String password, String selectedUniversity, boolean rememberMeChecked, Context context) {
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
-                    // Check if user is registered with the selected university
                     String userId = auth.getCurrentUser().getUid();
                     usersRef.child(userId).get().addOnSuccessListener(dataSnapshot -> {
                         if (dataSnapshot.exists()) {
                             String storedUniversity = dataSnapshot.child("university").getValue(String.class);
-                            // Yorum satırına aldık
-                            // if (storedUniversity != null && storedUniversity.equals(selectedUniversity)) {
-                            //     // Successful login
+
                             if (sharedPreferences == null) {
                                 sharedPreferences = context.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE);
                             }
+
                             SharedPreferences.Editor editor = sharedPreferences.edit();
-                            editor.putBoolean("remember_me", true);
-                            editor.putString("email", email);
-                            editor.putString("password", password);
+                            editor.putBoolean("remember_me", rememberMeChecked); // artık checkbox durumuna göre
+                            if (rememberMeChecked) {
+                                editor.putString("email", email);
+                                editor.putString("password", password);
+                            } else {
+                                editor.remove("email");
+                                editor.remove("password");
+                            }
                             editor.apply();
 
                             Toast.makeText(context, "Giriş başarılı!", Toast.LENGTH_SHORT).show();
                             context.startActivity(new Intent(context, MainActivity.class));
 
-                            // AuthActivity'yi kapat
                             if (context instanceof AuthActivity) {
                                 ((AuthActivity) context).finish();
                             }
-                            // } else {
-                            //     Toast.makeText(context, "Seçilen üniversite ile eşleşen kullanıcı bulunamadı.", Toast.LENGTH_SHORT).show();
-                            // }
                         }
                     });
                 })

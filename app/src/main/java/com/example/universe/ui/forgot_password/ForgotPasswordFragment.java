@@ -1,6 +1,5 @@
 package com.example.universe.ui.forgot_password;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,11 +12,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.universe.AuthActivity;
-import com.example.universe.LoginActivity;
-import com.example.universe.R;
 import com.example.universe.databinding.FragmentForgotPasswordBinding;
-import com.example.universe.ui.forgot_password.ForgotPasswordViewModel;
-import com.example.universe.ui.login.LoginFragment;
 
 public class ForgotPasswordFragment extends Fragment {
 
