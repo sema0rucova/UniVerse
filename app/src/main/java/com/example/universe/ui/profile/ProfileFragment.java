@@ -32,7 +32,6 @@ public class ProfileFragment extends Fragment {
         binding = FragmentProfileBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        profileViewModel.getText().observe(getViewLifecycleOwner(), text -> binding.textDatabaseName.setText(text));
 
         // Başlangıçta her şeyi gizle
         hideUserDetails();
@@ -63,6 +62,25 @@ public class ProfileFragment extends Fragment {
             }
             isPasswordSectionExpanded = !isPasswordSectionExpanded;
         });
+
+        profileViewModel.getName().observe(getViewLifecycleOwner(), name -> {
+            binding.textDatabaseName.setText(name);
+        });
+
+        profileViewModel.getSurname().observe(getViewLifecycleOwner(), surname -> {
+            binding.textDatabaseSurname.setText(surname);
+        });
+
+        profileViewModel.getStudentId().observe(getViewLifecycleOwner(), studentId -> {
+            binding.textDatabaseStudentId.setText(studentId);
+        });
+
+        profileViewModel.getEmail().observe(getViewLifecycleOwner(), email -> {
+            binding.textDatabaseEmail.setText(email);
+        });
+
+// Firebase'den verileri çek
+        profileViewModel.loadUserDataFromFirebase();
 
         return root;
     }

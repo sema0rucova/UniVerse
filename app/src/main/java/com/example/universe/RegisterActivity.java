@@ -7,19 +7,14 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.HashMap;
 import java.util.Map;
-
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -34,8 +29,8 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        nameEditText= findViewById(R.id.nameEditText);
-        surnameEditText=findViewById(R.id.surnameEditText);
+        nameEditText = findViewById(R.id.nameEditText);
+        surnameEditText = findViewById(R.id.surnameEditText);
         emailEditText = findViewById(R.id.emailEditText);
         studentIdEditText = findViewById(R.id.studentIdEditText);
         passwordEditText = findViewById(R.id.passwordEditText);
@@ -60,7 +55,7 @@ public class RegisterActivity extends AppCompatActivity {
             } else if (!isValidEmail(email)) {
                 Toast.makeText(this, "Geçerli bir Gazi e-posta adresi girin. (@gazi.edu.tr)", Toast.LENGTH_SHORT).show();
             } else {
-                registerUser(name,surname,email, password);
+                registerUser(name, surname, studentId, email, password);
             }
         });
 
@@ -75,7 +70,7 @@ public class RegisterActivity extends AppCompatActivity {
         return email.endsWith("@gazi.edu.tr");
     }
 
-    private void registerUser(String name, String surname, String email, String password) {
+    private void registerUser(String name, String surname, String studentId, String email, String password) {
         auth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(RegisterActivity.this, task -> {
                     if (task.isSuccessful()) {
@@ -85,6 +80,7 @@ public class RegisterActivity extends AppCompatActivity {
                         Map<String, Object> userMap = new HashMap<>();
                         userMap.put("name", name);
                         userMap.put("surname", surname);
+                        userMap.put("studentId", studentId); // << EKLENDİ
                         userMap.put("email", email);
 
                         reference.child(userId).setValue(userMap).addOnCompleteListener(dbTask -> {
@@ -102,5 +98,4 @@ public class RegisterActivity extends AppCompatActivity {
                     }
                 });
     }
-
 }
