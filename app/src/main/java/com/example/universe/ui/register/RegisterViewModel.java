@@ -1,4 +1,51 @@
 package com.example.universe.ui.register;
 
-public class RegisterViewModel {
+import android.content.Context;
+import android.content.Intent;
+import android.widget.Toast;
+
+import androidx.lifecycle.ViewModel;
+
+import com.example.universe.LoginActivity;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class RegisterViewModel extends ViewModel {
+
+    private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private final DatabaseReference usersRef = FirebaseDatabase.getInstance().getReference("Users");
+
+    public void registerUser(String name, String surname, String studentId, String email, String password, String university, Context context) {
+        // Firebase Authentication işlemi
+        auth.createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener(authResult -> {
+                    String uid = authResult.getUser().getUid();
+
+                    // Kullanıcı verilerini hazırlama
+                    Map<String, Object> userMap = new HashMap<>();
+                    userMap.put("name", name);
+                    userMap.put("surname", surname);
+                    userMap.put("studentID", studentId);
+                    userMap.put("email", email);
+                    userMap.put("university", university);
+
+                    // Firebase Realtime Database'e veri ekleme
+                    usersRef.child(uid).setValue(userMap)
+                            .addOnSuccessListener(aVoid -> {
+                                Toast.makeText(context, "Kayıt başarılı!", Toast.LENGTH_SHORT).show();
+                                // Giriş ekranına yönlendirme
+                                context.startActivity(new Intent(context, LoginActivity.class));
+                            })
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(context, "Veri kaydı başarısız: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(context, "Kayıt başarısız: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
 }
