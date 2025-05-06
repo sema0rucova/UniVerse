@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.universe"
-        minSdk = 24
+        minSdk = 28
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -36,7 +36,8 @@ android {
 }
 
 dependencies {
-
+    implementation(libs.threetenabp)
+    implementation(libs.jsoup)
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.constraintlayout)
@@ -46,6 +47,7 @@ dependencies {
     implementation(libs.navigation.ui)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.database)
+    implementation(libs.car.ui.lib)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
