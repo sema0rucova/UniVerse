@@ -6,7 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -19,7 +18,6 @@ import com.example.universe.R;
 public class RegisterFragment extends Fragment {
 
     private EditText nameEditText, surnameEditText, emailEditText, studentIdEditText, passwordEditText, confirmPasswordEditText;
-    private Spinner universitySpinner;
     private Button registerButton;
     private TextView loginTextView;
     private RegisterViewModel viewModel;
@@ -35,7 +33,6 @@ public class RegisterFragment extends Fragment {
         studentIdEditText = view.findViewById(R.id.studentIdEditText);
         passwordEditText = view.findViewById(R.id.passwordEditText);
         confirmPasswordEditText = view.findViewById(R.id.confirmPasswordEditText);
-        universitySpinner = view.findViewById(R.id.university_spinner);
         registerButton = view.findViewById(R.id.registerButton);
         loginTextView = view.findViewById(R.id.loginTextView);
 
@@ -50,7 +47,6 @@ public class RegisterFragment extends Fragment {
             String studentId = studentIdEditText.getText().toString().trim();
             String password = passwordEditText.getText().toString().trim();
             String confirmPassword = confirmPasswordEditText.getText().toString().trim();
-            String university = universitySpinner.getSelectedItem().toString();
 
             if (email.isEmpty() || name.isEmpty() || surname.isEmpty() || studentId.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
                 Toast.makeText(getActivity(), "Lütfen tüm alanları doldurun.", Toast.LENGTH_SHORT).show();
@@ -59,7 +55,7 @@ public class RegisterFragment extends Fragment {
             } else if (!isValidEmail(email)) {
                 Toast.makeText(getActivity(), "Geçerli bir Gazi e-posta adresi girin. (@gazi.edu.tr)", Toast.LENGTH_SHORT).show();
             } else {
-                viewModel.registerUser(name, surname, studentId, email, password, university, getActivity());
+                viewModel.registerUser(name, surname, studentId, email, password, getActivity());
             }
         });
 
@@ -69,8 +65,6 @@ public class RegisterFragment extends Fragment {
                 ((AuthActivity) getActivity()).navigateToLogin();
             }
         });
-
-
 
         return view;
     }

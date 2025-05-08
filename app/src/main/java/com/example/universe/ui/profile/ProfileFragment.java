@@ -8,6 +8,7 @@ import android.transition.TransitionSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -82,7 +83,28 @@ public class ProfileFragment extends Fragment {
 // Firebase'den verileri çek
         profileViewModel.loadUserDataFromFirebase();
 
+        // ... ProfileFragment.java içinde diğer kodların arasında onCreateView'in sonunda aşağıyı EKLE:
+
+        binding.resetPassword.setOnClickListener(v -> {
+            String emailInput = binding.edittextEmail.getText().toString().trim();
+            String oldPassword = binding.edittextOldpassword.getText().toString().trim();
+            String newPassword = binding.edittextNewpassword.getText().toString().trim();
+
+            if (emailInput.isEmpty() || oldPassword.isEmpty() || newPassword.isEmpty()) {
+                Toast.makeText(requireContext(), "Lütfen tüm alanları doldurun.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            profileViewModel.changePassword(emailInput, oldPassword, newPassword);
+        });
+
+        profileViewModel.getPasswordChangeStatus().observe(getViewLifecycleOwner(), status -> {
+            Toast.makeText(requireContext(), status, Toast.LENGTH_LONG).show();
+        });
+
+
         return root;
+
     }
 
     private TransitionSet createTransition() {

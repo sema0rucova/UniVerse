@@ -19,7 +19,7 @@ public class RegisterViewModel extends ViewModel {
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final DatabaseReference usersRef = FirebaseDatabase.getInstance().getReference("Users");
 
-    public void registerUser(String name, String surname, String studentId, String email, String password, String university, Context context) {
+    public void registerUser(String name, String surname, String studentId, String email, String password, Context context) {
         // Firebase Authentication işlemi
         auth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
@@ -29,15 +29,13 @@ public class RegisterViewModel extends ViewModel {
                     Map<String, Object> userMap = new HashMap<>();
                     userMap.put("name", name);
                     userMap.put("surname", surname);
-                    userMap.put("studentID", studentId);
+                    userMap.put("studentId", studentId);
                     userMap.put("email", email);
-                    userMap.put("university", university);
 
                     // Firebase Realtime Database'e veri ekleme
                     usersRef.child(uid).setValue(userMap)
                             .addOnSuccessListener(aVoid -> {
                                 Toast.makeText(context, "Kayıt başarılı!", Toast.LENGTH_SHORT).show();
-                                // Giriş ekranına yönlendirme
                                 Intent intent = new Intent(context, AuthActivity.class);
                                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                                 context.startActivity(intent);
