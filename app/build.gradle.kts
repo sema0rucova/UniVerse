@@ -36,7 +36,9 @@ android {
 }
 
 dependencies {
-    implementation(libs.threetenabp)
+
+    implementation (libs.com.github.bumptech.glide.glide)
+    annotationProcessor(libs.glide.compiler)
     implementation(libs.jsoup)
     implementation(libs.appcompat)
     implementation(libs.material)

@@ -20,6 +20,8 @@ import com.google.firebase.auth.FirebaseAuth;
 public class AuthActivity extends AppCompatActivity {
 
     private FirebaseAuth firebaseAuth;
+    private VideoView backgroundVideo;
+    private int currentVideoPosition = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,25 +32,46 @@ public class AuthActivity extends AppCompatActivity {
         firebaseAuth = FirebaseAuth.getInstance();
 
         // VideoView kurulumu
-        VideoView backgroundVideo = findViewById(R.id.background_video);
+        backgroundVideo = findViewById(R.id.background_video);
         Uri videoUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.midboxbg);
         backgroundVideo.setVideoURI(videoUri);
-        backgroundVideo.setOnPreparedListener(mp -> mp.setLooping(true));
+        backgroundVideo.setOnPreparedListener(mp -> {
+            mp.setVolume(0f, 0f); // 🔇 Sesi kapatıyoruz, 2. sorun için
+            mp.setLooping(true);
+            backgroundVideo.seekTo(currentVideoPosition); // Pozisyon varsa oraya git
+            backgroundVideo.start();
+        });
+
         backgroundVideo.setOnCompletionListener(mp -> backgroundVideo.start());
-        backgroundVideo.start();
 
         // SharedPreferences ile kontrol
         SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
         boolean rememberMe = prefs.getBoolean("remember_me", false);
 
         if (firebaseAuth.getCurrentUser() != null && rememberMe) {
-            // Kullanıcı giriş yapmış ve beni hatırla seçilmiş
             startActivity(new Intent(AuthActivity.this, MainActivity.class));
             finish();
         } else {
             loadFragment(new LoginFragment());
         }
+    }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (backgroundVideo != null && backgroundVideo.isPlaying()) {
+            currentVideoPosition = backgroundVideo.getCurrentPosition();
+            backgroundVideo.pause();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (backgroundVideo != null) {
+            backgroundVideo.seekTo(currentVideoPosition);
+            backgroundVideo.start();
+        }
     }
 
     private void loadFragment(Fragment fragment) {
