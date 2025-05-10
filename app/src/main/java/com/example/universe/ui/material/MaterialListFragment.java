@@ -1,68 +1,71 @@
 package com.example.universe.ui.material;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
-
+import android.widget.SearchView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.example.universe.R;
-
-import java.util.ArrayList;
+import java.util.List;
 
 public class MaterialListFragment extends Fragment {
 
     private MaterialViewModel viewModel;
-    private RecyclerView recyclerView;
     private MaterialAdapter adapter;
-    private EditText searchBox;
-    private String selectedCategory;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_material_list, container, false);
+    }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_material_list, container, false);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
-        // Bundle'dan kategori anahtarını alıyoruz
-        selectedCategory = getArguments() != null ? getArguments().getString("category_key") : "ders_notlari";
+        SearchView searchView = view.findViewById(R.id.search_box);
+        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
 
-        searchBox = view.findViewById(R.id.search_box);
-        recyclerView = view.findViewById(R.id.recycler_view);
+        adapter = new MaterialAdapter();
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        adapter = new MaterialAdapter(new ArrayList<>());
         recyclerView.setAdapter(adapter);
 
         viewModel = new ViewModelProvider(this).get(MaterialViewModel.class);
 
-        // ViewModel üzerinden veri çekiyoruz
+        String categoryKey = getArguments() != null ? getArguments().getString("category_key") : null;
+        String filterKey = getArguments() != null ? getArguments().getString("filter_key") : null;
+
+        if (categoryKey != null) {
+            viewModel.loadMaterials(categoryKey);
+        }
+
+        // Eğer bir filtreleme anahtarı varsa, filtrele işlemi yapılacak
+        if (filterKey != null) {
+            viewModel.filterMaterialsByOption(filterKey);
+        }
+
         viewModel.getMaterialList().observe(getViewLifecycleOwner(), items -> {
-            adapter.setItems(items);
+            adapter.updateList(items);
         });
 
-        // Kategoriye göre verileri yüklüyoruz
-        viewModel.loadMaterials(selectedCategory);
-
-        // Arama kutusunu dinliyoruz
-        searchBox.addTextChangedListener(new TextWatcher() {
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                viewModel.filterMaterials(s.toString());
+            public boolean onQueryTextSubmit(String query) {
+                viewModel.filterMaterials(query);
+                return true;
             }
 
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void afterTextChanged(Editable s) {}
+            public boolean onQueryTextChange(String newText) {
+                viewModel.filterMaterials(newText);
+                return true;
+            }
         });
-
-        return view;
     }
 }

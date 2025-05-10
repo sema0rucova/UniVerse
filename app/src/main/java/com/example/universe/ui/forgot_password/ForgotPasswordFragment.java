@@ -32,10 +32,10 @@ public class ForgotPasswordFragment extends Fragment {
 
         binding.resetButton.setOnClickListener(v -> {
             String email = binding.emailInput.getText().toString().trim();
-            String oldPassword = binding.studentNumberInput.getText().toString().trim(); // Eski şifre gibi davranıyor
+            String studentNumber = binding.studentNumberInput.getText().toString().trim();
             String newPassword = binding.newPasswordInput.getText().toString().trim();
 
-            viewModel.resetPassword(email, oldPassword, newPassword);
+            viewModel.resetPassword(email, studentNumber, newPassword);
         });
 
         // Back to Login Button (Fragment ile LoginActivity'ye yönlendirme)

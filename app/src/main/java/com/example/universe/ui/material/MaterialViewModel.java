@@ -1,5 +1,7 @@
 package com.example.universe.ui.material;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -13,7 +15,6 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
-
 public class MaterialViewModel extends ViewModel {
 
     private final MutableLiveData<List<MaterialItem>> materialList = new MutableLiveData<>();
@@ -43,10 +44,25 @@ public class MaterialViewModel extends ViewModel {
         });
     }
 
+    // Filtreleme işlemi
     public void filterMaterials(String query) {
         List<MaterialItem> filtered = new ArrayList<>();
         for (MaterialItem item : allItems) {
             if (item.getTitle().toLowerCase().contains(query.toLowerCase())) {
+                filtered.add(item);
+            }
+        }
+        materialList.setValue(filtered);
+    }
+
+    // Seçilen filtre ile verileri filtreleme
+    public void filterMaterialsByOption(String filterKey) {
+        List<MaterialItem> filtered = new ArrayList<>();
+        // Burada filtreleme için filtre anahtarına göre işlemler yapılacak
+        // Örneğin, "filter_option_1" seçildiğinde, sadece belirli bir kriteri karşılayan veriler alınır.
+        // Örnek olarak sadece type'a göre filtreleme yapıyoruz:
+        for (MaterialItem item : allItems) {
+            if (item.getType().equals(filterKey)) {
                 filtered.add(item);
             }
         }

@@ -1,27 +1,40 @@
 package com.example.universe.ui.material;
 
 public class MaterialItem {
+
     private String title;
-    private String link;
-    private String imageUrl;
-    private String pdfUrl;
+    private String description;
+    private String type; // Örneğin: "ders_notlari", "youtube_linkleri" vb.
 
-    public MaterialItem() {} // Firebase için boş constructor
-
-    public MaterialItem(String title, String link, String imageUrl, String pdfUrl) {
+    // Constructor
+    public MaterialItem(String title, String description, String type) {
         this.title = title;
-        this.link = link;
-        this.imageUrl = imageUrl;
-        this.pdfUrl = pdfUrl;
+        this.description = description;
+        this.type = type;
     }
 
-    public String getTitle() { return title; }
-    public String getLink() { return link; }
-    public String getImageUrl() { return imageUrl; }
-    public String getPdfUrl() { return pdfUrl; }
+    // Getter ve Setter metotları
+    public String getTitle() {
+        return title;
+    }
 
-    public void setTitle(String title) { this.title = title; }
-    public void setLink(String link) { this.link = link; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
-    public void setPdfUrl(String pdfUrl) { this.pdfUrl = pdfUrl; }
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
 }

@@ -63,23 +63,36 @@ public class MaterialFragment extends Fragment {
         Button button3 = view.findViewById(R.id.exam_questions);
 
         // Buton tıklama olayları
-        button1.setOnClickListener(v -> openMaterialListFragment("ders_notlari"));
-        button2.setOnClickListener(v -> openMaterialListFragment("youtube_linkleri"));
-        button3.setOnClickListener(v -> openMaterialListFragment("cikmis_sorular"));
+        button1.setOnClickListener(v -> openMaterialListFragment("ders_notlari", null));
+        button2.setOnClickListener(v -> openMaterialListFragment("youtube_linkleri", null));
+        button3.setOnClickListener(v -> openMaterialListFragment("cikmis_sorular", null));
+
+        // Fab'lar arasındaki filtre seçeneklerine göre işlem yapılabilir
+        fab1.setOnClickListener(v -> openMaterialListFragment(null, "filter_option_1"));
+        fab2.setOnClickListener(v -> openMaterialListFragment(null, "filter_option_2"));
+        fab3.setOnClickListener(v -> openMaterialListFragment(null, "filter_option_3"));
     }
 
     // Yeni fragment'ı açan fonksiyon
-    private void openMaterialListFragment(String categoryKey) {
+    private void openMaterialListFragment(String categoryKey, String filterKey) {
         // Fragment oluşturuluyor
         MaterialListFragment materialListFragment = new MaterialListFragment();
         Bundle bundle = new Bundle();
-        bundle.putString("category_key", categoryKey); // Kategori anahtarı gönderiliyor
+
+        // Kategori ve filtre anahtarlarını bundle ile gönderiyoruz
+        if (categoryKey != null) {
+            bundle.putString("category_key", categoryKey);
+        }
+        if (filterKey != null) {
+            bundle.putString("filter_key", filterKey);
+        }
+
         materialListFragment.setArguments(bundle);
 
         // Fragment Transaction başlatılıyor
-        FragmentTransaction transaction = getFragmentManager().beginTransaction();
-        transaction.replace(R.id.fragment_container, materialListFragment); // Container'a yeni fragment yerleştiriliyor
-        transaction.addToBackStack(null); // Geri tuşuyla önceki fragment'a dönmeyi sağlıyor
+        FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
+        transaction.replace(R.id.fragment_container, materialListFragment);
+        transaction.addToBackStack(null);
         transaction.commit();
     }
 
