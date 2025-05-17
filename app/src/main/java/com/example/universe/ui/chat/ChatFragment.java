@@ -19,16 +19,16 @@ import com.example.universe.R;
 import com.example.universe.ui.BaseFragment;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChatFragment extends BaseFragment {
+public class ChatFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private EditText inputMessage;
@@ -47,7 +47,6 @@ public class ChatFragment extends BaseFragment {
                              Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_chat, container, false);
 
-        // ViewModel'i başlat
         chatViewModel = new ViewModelProvider(this).get(ChatViewModel.class);
 
         recyclerView = root.findViewById(R.id.chatRecyclerView);
@@ -63,19 +62,14 @@ public class ChatFragment extends BaseFragment {
         usersRef = FirebaseDatabase.getInstance().getReference("Users");
 
         messageList = new ArrayList<>();
-        adapter = new MessagesAdapter(messageList);
+        adapter = new MessagesAdapter(messageList, currentUser.getUid());
 
-        // RecyclerView ayarları
         LinearLayoutManager layoutManager = new LinearLayoutManager(getContext());
-        layoutManager.setReverseLayout(true);
         layoutManager.setStackFromEnd(true);
         recyclerView.setLayoutManager(layoutManager);
         recyclerView.setAdapter(adapter);
 
-        // Kullanıcı bilgilerini çek
         fetchCurrentUserName();
-
-        // Mesajları dinle
         observeMessages();
 
         sendButton.setOnClickListener(v -> {
@@ -126,7 +120,7 @@ public class ChatFragment extends BaseFragment {
         chatViewModel.getMessages().observe(getViewLifecycleOwner(), messages -> {
             adapter.updateMessages(messages);
             if (!messages.isEmpty()) {
-                recyclerView.scrollToPosition(0);
+                recyclerView.scrollToPosition(messages.size() - 1);
             }
         });
     }

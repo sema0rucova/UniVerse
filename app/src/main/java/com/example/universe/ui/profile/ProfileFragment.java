@@ -18,7 +18,7 @@ import com.example.universe.R;
 import com.example.universe.databinding.FragmentProfileBinding;
 import com.example.universe.ui.BaseFragment;
 
-public class ProfileFragment extends BaseFragment {
+public class ProfileFragment extends Fragment {
 
     private FragmentProfileBinding binding;
     private boolean isUserInfoExpanded = false;

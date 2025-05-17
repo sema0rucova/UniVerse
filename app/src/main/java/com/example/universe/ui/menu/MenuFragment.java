@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.universe.databinding.FragmentMenuBinding;
 import com.example.universe.ui.BaseFragment;
 
-public class MenuFragment extends BaseFragment {
+public class MenuFragment extends Fragment {
 
     private FragmentMenuBinding binding;
     private MenuViewModel viewModel;

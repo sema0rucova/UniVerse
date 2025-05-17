@@ -29,8 +29,6 @@ public class ChatViewModel extends ViewModel {
                         messages.add(message);
                     }
                 }
-                // En yeni mesaj en üstte olacak şekilde ters sırala
-                Collections.reverse(messages);
                 messagesLiveData.setValue(messages);
             }
 

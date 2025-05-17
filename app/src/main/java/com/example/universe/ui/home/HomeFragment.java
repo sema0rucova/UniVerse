@@ -16,7 +16,7 @@ import com.example.universe.R;
 import com.example.universe.ui.BaseFragment;
 import com.example.universe.ui.menu.MenuAdapter;
 
-public class HomeFragment extends BaseFragment {
+public class HomeFragment extends Fragment {
 
     private HomeViewModel homeViewModel;
     private MenuAdapter menuAdapter;

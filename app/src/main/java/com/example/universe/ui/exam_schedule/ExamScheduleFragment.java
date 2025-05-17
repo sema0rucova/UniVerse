@@ -13,7 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.universe.databinding.FragmentExamScheduleBinding;
 import com.example.universe.ui.BaseFragment;
 
-public class ExamScheduleFragment extends BaseFragment {
+public class ExamScheduleFragment extends Fragment {
 
     private FragmentExamScheduleBinding binding;
 

@@ -16,7 +16,7 @@ import com.example.universe.ui.chat.ChatFragment;
 import com.example.universe.ui.material.MaterialFragment;
 import com.google.android.material.tabs.TabLayout;
 
-public class MaterialChatFragment extends BaseFragment {
+public class MaterialChatFragment extends Fragment {
 
     private TabLayout tabLayout;
 
