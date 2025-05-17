@@ -27,7 +27,12 @@ public class MenuFragment extends Fragment {
         adapter = new MenuAdapter();
 
         binding.recyclerMeals.setAdapter(adapter);
-        binding.recyclerMeals.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.recyclerMeals.setLayoutManager(new LinearLayoutManager(getContext()) {
+            @Override
+            public boolean canScrollVertically() {
+                return false;
+            }
+        });
 
         viewModel.getMealList().observe(getViewLifecycleOwner(), items -> adapter.setItems(items));
 
