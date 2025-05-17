@@ -11,11 +11,12 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.universe.R;
+import com.example.universe.ui.BaseFragment;
 import com.example.universe.ui.chat.ChatFragment;
 import com.example.universe.ui.material.MaterialFragment;
 import com.google.android.material.tabs.TabLayout;
 
-public class MaterialChatFragment extends Fragment {
+public class MaterialChatFragment extends BaseFragment {
 
     private TabLayout tabLayout;
 

@@ -13,9 +13,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.universe.R;
+import com.example.universe.ui.BaseFragment;
 import com.example.universe.ui.menu.MenuAdapter;
 
-public class HomeFragment extends Fragment {
+public class HomeFragment extends BaseFragment {
 
     private HomeViewModel homeViewModel;
     private MenuAdapter menuAdapter;

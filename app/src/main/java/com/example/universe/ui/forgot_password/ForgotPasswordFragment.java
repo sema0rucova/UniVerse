@@ -13,8 +13,9 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.universe.AuthActivity;
 import com.example.universe.databinding.FragmentForgotPasswordBinding;
+import com.example.universe.ui.BaseFragment;
 
-public class ForgotPasswordFragment extends Fragment {
+public class ForgotPasswordFragment extends BaseFragment {
 
     private FragmentForgotPasswordBinding binding;
     private ForgotPasswordViewModel viewModel;

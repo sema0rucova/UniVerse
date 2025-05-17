@@ -17,8 +17,9 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.universe.AuthActivity;
 import com.example.universe.R;
+import com.example.universe.ui.BaseFragment;
 
-public class LoginFragment extends Fragment {
+public class LoginFragment extends BaseFragment {
 
     private EditText emailInput, passwordInput;
     private Button loginButton;

@@ -11,9 +11,10 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.universe.R;
+import com.example.universe.ui.BaseFragment;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-public class MaterialFragment extends Fragment {
+public class MaterialFragment extends BaseFragment {
 
     private FloatingActionButton fabMain, fab1, fab2, fab3;
     private boolean isFabOpen = false;

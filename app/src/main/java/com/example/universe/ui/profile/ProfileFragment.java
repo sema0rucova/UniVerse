@@ -16,8 +16,9 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.universe.R;
 import com.example.universe.databinding.FragmentProfileBinding;
+import com.example.universe.ui.BaseFragment;
 
-public class ProfileFragment extends Fragment {
+public class ProfileFragment extends BaseFragment {
 
     private FragmentProfileBinding binding;
     private boolean isUserInfoExpanded = false;

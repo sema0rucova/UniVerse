@@ -10,8 +10,9 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.universe.databinding.FragmentMenuBinding;
+import com.example.universe.ui.BaseFragment;
 
-public class MenuFragment extends Fragment {
+public class MenuFragment extends BaseFragment {
 
     private FragmentMenuBinding binding;
     private MenuViewModel viewModel;

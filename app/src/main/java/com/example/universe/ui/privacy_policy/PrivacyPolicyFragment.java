@@ -1,4 +1,6 @@
 package com.example.universe.ui.privacy_policy;
 
-public class PrivacyPolicyFragment {
+import com.example.universe.ui.BaseFragment;
+
+public class PrivacyPolicyFragment extends BaseFragment {
 }

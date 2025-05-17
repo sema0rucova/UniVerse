@@ -14,8 +14,9 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.universe.AuthActivity;
 import com.example.universe.R;
+import com.example.universe.ui.BaseFragment;
 
-public class RegisterFragment extends Fragment {
+public class RegisterFragment extends BaseFragment {
 
     private EditText nameEditText, surnameEditText, emailEditText, studentIdEditText, passwordEditText, confirmPasswordEditText;
     private Button registerButton;
