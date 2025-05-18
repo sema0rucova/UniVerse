@@ -15,7 +15,6 @@ import com.google.firebase.database.*;
 public class ForgotPasswordViewModel extends AndroidViewModel {
 
     private static final String TAG = "ForgotPasswordViewModel";
-
     private final FirebaseAuth mAuth;
     private final DatabaseReference databaseRef;
 
@@ -39,52 +38,53 @@ public class ForgotPasswordViewModel extends AndroidViewModel {
             return;
         }
 
-        databaseRef.child(studentNumber).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (!snapshot.exists()) {
-                    toastMessage.setValue("Öğrenci numarası bulunamadı.");
-                    passwordResetSuccess.setValue(false);
-                    return;
-                }
+        // Öğrenci numarasına göre sorgu (studentId alanını kontrol edecek)
+        databaseRef.orderByChild("studentId").equalTo(studentNumber)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (!snapshot.exists()) {
+                            toastMessage.setValue("Öğrenci numarası bulunamadı.");
+                            return;
+                        }
 
-                String registeredEmail = snapshot.child("email").getValue(String.class);
+                        // Eşleşen kullanıcıyı bul
+                        for (DataSnapshot userSnapshot : snapshot.getChildren()) {
+                            String registeredEmail = userSnapshot.child("email").getValue(String.class);
 
-                if (registeredEmail == null || !registeredEmail.equals(email)) {
-                    toastMessage.setValue("E-posta, öğrenci numarasıyla eşleşmiyor.");
-                    passwordResetSuccess.setValue(false);
-                    return;
-                }
-
-                FirebaseUser user = mAuth.getCurrentUser();
-                if (user == null || !user.getEmail().equals(email)) {
-                    toastMessage.setValue("Şifre değiştirmek için giriş yapmış olmalısınız ve e-posta eşleşmeli.");
-                    passwordResetSuccess.setValue(false);
-                    return;
-                }
-
-                user.updatePassword(newPassword)
-                        .addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                toastMessage.setValue("Şifre başarıyla değiştirildi.");
-                                passwordResetSuccess.setValue(true);
-                            } else {
-                                Log.e(TAG, "Şifre güncellenemedi", task.getException());
-                                toastMessage.setValue("Şifre güncellenemedi: " + getMessage(task.getException()));
-                                passwordResetSuccess.setValue(false);
+                            if (registeredEmail == null || !registeredEmail.equalsIgnoreCase(email)) {
+                                toastMessage.setValue("E-posta, öğrenci numarasıyla eşleşmiyor.");
+                                return;
                             }
-                        });
-            }
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                toastMessage.setValue("Veritabanı hatası: " + error.getMessage());
-                passwordResetSuccess.setValue(false);
-            }
-        });
+                            FirebaseUser user = mAuth.getCurrentUser();
+                            if (user == null || !user.getEmail().equalsIgnoreCase(email)) {
+                                toastMessage.setValue("Şifre değiştirmek için giriş yapmış olmalısınız.");
+                                return;
+                            }
+
+                            // Şifreyi güncelle
+                            user.updatePassword(newPassword)
+                                    .addOnCompleteListener(task -> {
+                                        if (task.isSuccessful()) {
+                                            toastMessage.setValue("Şifre başarıyla değiştirildi.");
+                                            passwordResetSuccess.setValue(true);
+                                        } else {
+                                            toastMessage.setValue("Şifre güncellenemedi: " + getMessage(task.getException()));
+                                        }
+                                    });
+                            return; // İlk eşleşmeden sonra döngüyü bitir
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        toastMessage.setValue("Veritabanı hatası: " + error.getMessage());
+                    }
+                });
     }
 
     private String getMessage(Exception e) {
-        return e != null ? e.getLocalizedMessage() : "Bilinmeyen bir hata oluştu.";
+        return e != null ? e.getLocalizedMessage() : "Bilinmeyen hata";
     }
 }
