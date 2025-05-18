@@ -54,7 +54,9 @@ public class ForgotPasswordFragment extends BaseFragment {
 
         viewModel.passwordResetSuccess.observe(getViewLifecycleOwner(), success -> {
             if (success != null && success) {
-                requireActivity().finish();
+                if (getActivity() instanceof AuthActivity) {
+                    ((AuthActivity) getActivity()).navigateToLogin();
+                }
             }
         });
     }
