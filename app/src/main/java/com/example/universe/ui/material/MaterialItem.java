@@ -4,13 +4,19 @@ public class MaterialItem {
 
     private String title;
     private String description;
-    private String type; // Örneğin: "ders_notlari", "youtube_linkleri" vb.
+    private String type;       // Örn: "ders_notlari", "pdf", "link"
+    private String fileUrl;    // Eklenen alan: dosya bağlantısı veya link
+
+    // Boş constructor (Firebase için gerekir)
+    public MaterialItem() {
+    }
 
     // Constructor
-    public MaterialItem(String title, String description, String type) {
+    public MaterialItem(String title, String description, String type, String fileUrl) {
         this.title = title;
         this.description = description;
         this.type = type;
+        this.fileUrl = fileUrl;
     }
 
     // Getter ve Setter metotları
@@ -36,5 +42,13 @@ public class MaterialItem {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getFileUrl() {
+        return fileUrl;
+    }
+
+    public void setFileUrl(String fileUrl) {
+        this.fileUrl = fileUrl;
     }
 }

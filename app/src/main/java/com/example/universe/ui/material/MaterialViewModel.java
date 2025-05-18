@@ -1,7 +1,5 @@
 package com.example.universe.ui.material;
 
-import android.util.Log;
-
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -15,6 +13,7 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
+
 public class MaterialViewModel extends ViewModel {
 
     private final MutableLiveData<List<MaterialItem>> materialList = new MutableLiveData<>();
@@ -32,9 +31,11 @@ public class MaterialViewModel extends ViewModel {
                 allItems.clear();
                 for (DataSnapshot snap : snapshot.getChildren()) {
                     MaterialItem item = snap.getValue(MaterialItem.class);
-                    allItems.add(item);
+                    if (item != null) {
+                        allItems.add(item);
+                    }
                 }
-                materialList.setValue(allItems);
+                materialList.setValue(new ArrayList<>(allItems));
             }
 
             @Override
@@ -44,7 +45,6 @@ public class MaterialViewModel extends ViewModel {
         });
     }
 
-    // Filtreleme işlemi
     public void filterMaterials(String query) {
         List<MaterialItem> filtered = new ArrayList<>();
         for (MaterialItem item : allItems) {
@@ -55,17 +55,27 @@ public class MaterialViewModel extends ViewModel {
         materialList.setValue(filtered);
     }
 
-    // Seçilen filtre ile verileri filtreleme
     public void filterMaterialsByOption(String filterKey) {
         List<MaterialItem> filtered = new ArrayList<>();
-        // Burada filtreleme için filtre anahtarına göre işlemler yapılacak
-        // Örneğin, "filter_option_1" seçildiğinde, sadece belirli bir kriteri karşılayan veriler alınır.
-        // Örnek olarak sadece type'a göre filtreleme yapıyoruz:
         for (MaterialItem item : allItems) {
             if (item.getType().equals(filterKey)) {
                 filtered.add(item);
             }
         }
         materialList.setValue(filtered);
+    }
+
+    public void addMaterial(String categoryKey, MaterialItem item, Runnable onSuccess, Runnable onFailure) {
+        String key = dbRef.child(categoryKey).push().getKey();
+        if (key != null) {
+            dbRef.child(categoryKey).child(key).setValue(item)
+                    .addOnSuccessListener(aVoid -> {
+                        onSuccess.run();
+                        loadMaterials(categoryKey);
+                    })
+                    .addOnFailureListener(e -> onFailure.run());
+        } else {
+            onFailure.run();
+        }
     }
 }
