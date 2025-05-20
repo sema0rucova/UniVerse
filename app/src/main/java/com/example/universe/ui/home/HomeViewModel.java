@@ -9,6 +9,12 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.universe.ui.menu.MenuItem;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -16,21 +22,24 @@ import org.json.JSONObject;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.ArrayList;
 
 public class HomeViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> todayDate = new MutableLiveData<>();
     private final MutableLiveData<List<MenuItem>> todayMeals = new MutableLiveData<>();
     private final MutableLiveData<Integer> totalCalories = new MutableLiveData<>();
+    private final MutableLiveData<String> nextLecture = new MutableLiveData<>();
+    private DatabaseReference coursesRef;
 
     public HomeViewModel(@NonNull Application application) {
         super(application);
         updateDate();
         loadTodayMealsFromJson();
+        setupCourseListener();
     }
 
     public LiveData<String> getTodayDate() {
@@ -45,10 +54,87 @@ public class HomeViewModel extends AndroidViewModel {
         return totalCalories;
     }
 
+    public LiveData<String> getNextLecture() {
+        return nextLecture;
+    }
+
     private void updateDate() {
         SimpleDateFormat sdf = new SimpleDateFormat("d MMMM yyyy EEEE", new Locale("tr", "TR"));
         String currentDate = sdf.format(new Date());
         todayDate.setValue(currentDate);
+    }
+
+    private void setupCourseListener() {
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        coursesRef = FirebaseDatabase.getInstance().getReference("Courses").child(userId);
+
+        coursesRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                String currentDay = todayDate.getValue().split(" ")[3]; // "21 Mayıs 2025 Çarşamba" -> "Çarşamba"
+                String currentTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+
+                String closestUpcomingLecture = null;
+                String closestTime = null;
+                long minTimeDifference = Long.MAX_VALUE;
+
+                // Bugünün İLK dersini bulmak için
+                String firstLectureName = null;
+                String firstLectureTime = null;
+                long earliestTime = Long.MAX_VALUE;
+
+                for (DataSnapshot courseSnapshot : snapshot.getChildren()) {
+                    String day = courseSnapshot.child("day").getValue(String.class);
+                    String name = courseSnapshot.child("name").getValue(String.class);
+                    String startTime = courseSnapshot.child("startTime").getValue(String.class);
+
+                    if (day != null && day.equals(currentDay)) {
+                        long lectureTime = convertTimeToMinutes(startTime);
+                        long currentTimeInMinutes = convertTimeToMinutes(currentTime);
+                        long timeDifference = lectureTime - currentTimeInMinutes;
+
+                        // 1. Öncelikle gelecekteki en yakın dersi bul
+                        if (timeDifference >= 0 && timeDifference < minTimeDifference) {
+                            minTimeDifference = timeDifference;
+                            closestUpcomingLecture = name;
+                            closestTime = startTime;
+                        }
+
+                        // 2. Bugünün en erken dersini de kaydet
+                        if (lectureTime < earliestTime) {
+                            earliestTime = lectureTime;
+                            firstLectureName = name;
+                            firstLectureTime = startTime;
+                        }
+                    }
+                }
+
+                // Eğer gelecekte ders varsa onu göster, yoksa en erken dersi göster
+                if (closestUpcomingLecture != null) {
+                    nextLecture.postValue(closestUpcomingLecture + " " + closestTime);
+                } else if (firstLectureName != null) {
+                    nextLecture.postValue(firstLectureName + " " + firstLectureTime + " (Bugünün İlk Dersi)");
+                } else {
+                    nextLecture.postValue("Bugün ders yok");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                nextLecture.postValue("Ders bilgisi alınamadı");
+            }
+        });
+    }
+
+    private long convertTimeToMinutes(String time) {
+        try {
+            String[] parts = time.split(":");
+            int hour = Integer.parseInt(parts[0]);
+            int minute = Integer.parseInt(parts[1]);
+            return hour * 60 + minute;
+        } catch (Exception e) {
+            return Long.MAX_VALUE; // Hata durumunda en büyük değeri dön
+        }
     }
 
     private void loadTodayMealsFromJson() {
@@ -76,11 +162,7 @@ public class HomeViewModel extends AndroidViewModel {
                     meals.add(new MenuItem("Tatlı: " + obj.getString("tatli"), 0));
 
                     todayMeals.setValue(meals);
-
-                    // JSON'daki kalori bilgisini totalCalories olarak ayarla
-                    int kalori = obj.optInt("kalori", 0);
-                    totalCalories.setValue(kalori);
-
+                    totalCalories.setValue(obj.optInt("kalori", 0));
                     break;
                 }
             }

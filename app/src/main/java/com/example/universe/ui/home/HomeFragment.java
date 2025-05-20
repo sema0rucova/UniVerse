@@ -37,6 +37,7 @@ public class HomeFragment extends Fragment {
     private RatingBar ratingBar;
     private Button sendVoteButton;
     private TextView averageRatingText;
+    private TextView nextLectureText;
     private DatabaseReference ratingsRef;
     private FirebaseAuth mAuth;
     private String currentDateKey;
@@ -46,22 +47,11 @@ public class HomeFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
 
-        // Firebase başlatma
         initializeFirebaseComponents();
-
-        // View'leri bağlama
         bindViews(view);
-
-        // Tarih formatını oluştur
         setupDate();
-
-        // RecyclerView ayarları
         setupRecyclerView(view);
-
-        // ViewModel ayarları
         setupViewModel();
-
-        // Rating sistemi ayarları
         setupRatingSystem();
 
         return view;
@@ -73,9 +63,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void bindViews(View view) {
-        TextView dateTextView = view.findViewById(R.id.text_today_date);
-        TextView totalCaloriesText = view.findViewById(R.id.text_total_calories);
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_meals);
+        nextLectureText = view.findViewById(R.id.next_lecture);
         ratingBar = view.findViewById(R.id.ratingBar_menu);
         sendVoteButton = view.findViewById(R.id.send_vote);
         averageRatingText = view.findViewById(R.id.text_average_rating);
@@ -111,24 +99,25 @@ public class HomeFragment extends Fragment {
         homeViewModel.getTotalCalories().observe(getViewLifecycleOwner(), kcal -> {
             ((TextView) getView().findViewById(R.id.text_total_calories)).setText("Toplam: " + kcal + " kcal");
         });
+
+        homeViewModel.getNextLecture().observe(getViewLifecycleOwner(), lecture -> {
+            if (lecture != null && !lecture.isEmpty()) {
+                nextLectureText.setText("Sıradaki Ders: " + lecture);
+            } else {
+                nextLectureText.setText("Bugün ders yok");
+            }
+        });
     }
 
     private void setupRatingSystem() {
-        // Kullanıcı giriş yapmış mı kontrol et
         if (mAuth.getCurrentUser() == null) {
             handleUnauthenticatedUser();
             return;
         }
 
         String userId = mAuth.getCurrentUser().getUid();
-
-        // Kullanıcının daha önce puan verip vermediğini kontrol et
         checkUserPreviousRating(userId);
-
-        // Ortalama puanı dinle
         setupAverageRatingListener();
-
-        // Puan gönderme butonu
         setupRatingButton(userId);
     }
 
