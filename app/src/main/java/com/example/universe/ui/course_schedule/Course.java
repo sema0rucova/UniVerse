@@ -6,6 +6,10 @@ public class Course {
     private String startTime;
     private String endTime;
 
+    // Firebase için boş constructor gerekli
+    public Course() {
+    }
+
     public Course(String name, String day, String startTime, String endTime) {
         this.name = name;
         this.day = day;
@@ -27,5 +31,22 @@ public class Course {
 
     public String getEndTime() {
         return endTime;
+    }
+
+    // Firebase için setter metodları
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setDay(String day) {
+        this.day = day;
+    }
+
+    public void setStartTime(String startTime) {
+        this.startTime = startTime;
+    }
+
+    public void setEndTime(String endTime) {
+        this.endTime = endTime;
     }
 }

@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.universe.R;
 import com.example.universe.databinding.FragmentCourseScheduleBinding;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class CourseScheduleFragment extends Fragment {
 
@@ -29,6 +30,16 @@ public class CourseScheduleFragment extends Fragment {
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        // Kullanıcı giriş yapmış mı kontrolü
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            // Giriş yapılmamışsa login ekranına yönlendir
+            // Bu kısmı kendi login yönlendirme kodunuzla değiştirin
+            return inflater.inflate(R.layout.fragment_login, container, false);
+        }
+
+        viewModel = new ViewModelProvider(this).get(CourseScheduleViewModel.class);
+        binding = FragmentCourseScheduleBinding.inflate(inflater, container, false);
+
         viewModel = new ViewModelProvider(this).get(CourseScheduleViewModel.class);
         binding = FragmentCourseScheduleBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
@@ -38,7 +49,7 @@ public class CourseScheduleFragment extends Fragment {
         binding.recyclerLectures.setLayoutManager(new LinearLayoutManager(getContext()) {
             @Override
             public boolean canScrollVertically() {
-                return false; // Kaydırmayı engelle
+                return false;
             }
         });
         binding.recyclerLectures.setAdapter(adapter);
@@ -99,7 +110,6 @@ public class CourseScheduleFragment extends Fragment {
         endAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerEnd.setAdapter(endAdapter);
 
-
         AlertDialog dialog = new AlertDialog.Builder(getContext())
                 .setView(dialogView)
                 .create();
@@ -119,7 +129,6 @@ public class CourseScheduleFragment extends Fragment {
             viewModel.addCourse(newCourse);
 
             if (selectedDay.equals(viewModel.getSelectedDay().getValue())) {
-                // Eklenen ders mevcut güne aitse gösterimi anında günceller
                 viewModel.setSelectedDay(selectedDay);
             }
 

@@ -1,9 +1,17 @@
 package com.example.universe.ui.course_schedule;
 
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,35 +22,80 @@ public class CourseScheduleViewModel extends ViewModel {
     private final MutableLiveData<String> selectedDayLiveData = new MutableLiveData<>("Pazartesi");
     private final MediatorLiveData<List<Course>> filteredCoursesLiveData = new MediatorLiveData<>();
 
+    private DatabaseReference coursesRef;
+    private String userId;
+
     public CourseScheduleViewModel() {
-        filteredCoursesLiveData.addSource(coursesLiveData, courses -> filterCourses());
-        filteredCoursesLiveData.addSource(selectedDayLiveData, day -> filterCourses());
+        try {
+            userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+            coursesRef = FirebaseDatabase.getInstance().getReference("Courses").child(userId);
+
+            filteredCoursesLiveData.addSource(coursesLiveData, courses -> filterCourses());
+            filteredCoursesLiveData.addSource(selectedDayLiveData, day -> filterCourses());
+
+            loadCoursesFromFirebase();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void loadCoursesFromFirebase() {
+        coursesRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                try {
+                    List<Course> courses = new ArrayList<>();
+                    for (DataSnapshot courseSnapshot : snapshot.getChildren()) {
+                        Course course = courseSnapshot.getValue(Course.class);
+                        if (course != null) {
+                            courses.add(course);
+                        }
+                    }
+                    coursesLiveData.postValue(courses);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                error.toException().printStackTrace();
+            }
+        });
     }
 
     private void filterCourses() {
-        List<Course> all = coursesLiveData.getValue();
-        String selectedDay = selectedDayLiveData.getValue();
-        if (all == null || selectedDay == null) return;
+        try {
+            List<Course> all = coursesLiveData.getValue();
+            String selectedDay = selectedDayLiveData.getValue();
+            if (all == null || selectedDay == null) return;
 
-        List<Course> filtered = new ArrayList<>();
-        for (Course course : all) {
-            if (course.getDay().equals(selectedDay)) {
-                filtered.add(course);
+            List<Course> filtered = new ArrayList<>();
+            for (Course course : all) {
+                if (course != null && course.getDay() != null && course.getDay().equals(selectedDay)) {
+                    filtered.add(course);
+                }
             }
+            filteredCoursesLiveData.postValue(filtered);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        filteredCoursesLiveData.setValue(filtered);
     }
 
     public void addCourse(Course course) {
-        List<Course> current = coursesLiveData.getValue();
-        if (current != null) {
-            current.add(course);
-            coursesLiveData.setValue(new ArrayList<>(current)); // Tetiklemek için kopya
+        try {
+            if (course != null && coursesRef != null) {
+                // Sadece Firebase'e ekle, onDataChange listener'ı otomatik olarak güncelleyecek
+                coursesRef.push().setValue(course)
+                        .addOnFailureListener(e -> e.printStackTrace());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
     public void setSelectedDay(String day) {
-        selectedDayLiveData.setValue(day);
+        selectedDayLiveData.postValue(day);
     }
 
     public LiveData<String> getSelectedDay() {
