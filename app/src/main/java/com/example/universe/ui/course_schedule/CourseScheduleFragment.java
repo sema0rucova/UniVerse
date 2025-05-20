@@ -39,20 +39,22 @@ public class CourseScheduleFragment extends Fragment {
 
         viewModel = new ViewModelProvider(this).get(CourseScheduleViewModel.class);
         binding = FragmentCourseScheduleBinding.inflate(inflater, container, false);
-
-        viewModel = new ViewModelProvider(this).get(CourseScheduleViewModel.class);
-        binding = FragmentCourseScheduleBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
         // RecyclerView
         adapter = new CourseAdapter();
-        binding.recyclerLectures.setLayoutManager(new LinearLayoutManager(getContext()) {
-            @Override
-            public boolean canScrollVertically() {
-                return false;
-            }
-        });
+        binding.recyclerLectures.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerLectures.setAdapter(adapter);
+
+        // Silme listener'ı
+        adapter.setOnItemDeleteListener(course -> {
+            new AlertDialog.Builder(getContext())
+                    .setTitle("Dersi Sil")
+                    .setMessage("Dersi silmek istediğinize emin misiniz?")
+                    .setPositiveButton("Evet", (dialog, which) -> viewModel.removeCourse(course))
+                    .setNegativeButton("Hayır", null)
+                    .show();
+        });
 
         // Gözlemleme
         viewModel.getFilteredCourses().observe(getViewLifecycleOwner(), adapter::setCourseList);
@@ -129,18 +131,11 @@ public class CourseScheduleFragment extends Fragment {
             viewModel.addCourse(newCourse);
 
             if (selectedDay.equals(viewModel.getSelectedDay().getValue())) {
+            // Aynı gün eklenmişse listeyi güncellemek için
                 viewModel.setSelectedDay(selectedDay);
             }
-
             dialog.dismiss();
         });
-
         dialog.show();
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
     }
 }

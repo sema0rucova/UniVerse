@@ -85,13 +85,38 @@ public class CourseScheduleViewModel extends ViewModel {
     public void addCourse(Course course) {
         try {
             if (course != null && coursesRef != null) {
-                // Sadece Firebase'e ekle, onDataChange listener'ı otomatik olarak güncelleyecek
                 coursesRef.push().setValue(course)
                         .addOnFailureListener(e -> e.printStackTrace());
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public void removeCourse(Course course) {
+        if (course == null || coursesRef == null) return;
+
+        coursesRef.orderByChild("name").equalTo(course.getName())
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        for (DataSnapshot childSnapshot : snapshot.getChildren()) {
+                            Course c = childSnapshot.getValue(Course.class);
+                            if (c != null
+                                    && c.getDay().equals(course.getDay())
+                                    && c.getStartTime().equals(course.getStartTime())
+                                    && c.getEndTime().equals(course.getEndTime())) {
+                                childSnapshot.getRef().removeValue();
+                                break;
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        error.toException().printStackTrace();
+                    }
+                });
     }
 
     public void setSelectedDay(String day) {
