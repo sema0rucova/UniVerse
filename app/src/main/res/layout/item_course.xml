@@ -8,7 +8,7 @@
 
     <!-- Ders Saatleri -->
     <TextView
-        android:id="@+id/text_lecture_time"
+        android:id="@+id/text_course_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="09:30 - 12:20"
@@ -30,7 +30,7 @@
 
     <!-- Ders Adı -->
     <TextView
-        android:id="@+id/text_lecture_name"
+        android:id="@+id/text_course_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Matematik"
@@ -47,7 +47,7 @@
         android:layout_width="0dp"
         android:layout_height="1dp"
         android:background="#D3D3D3"
-        app:layout_constraintTop_toBottomOf="@id/text_lecture_time"
+        app:layout_constraintTop_toBottomOf="@id/text_course_time"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="8dp" />
