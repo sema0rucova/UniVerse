@@ -102,7 +102,7 @@ public class HomeFragment extends Fragment {
 
         homeViewModel.getNextLecture().observe(getViewLifecycleOwner(), lecture -> {
             if (lecture != null && !lecture.isEmpty()) {
-                nextLectureText.setText("Sıradaki Ders: " + lecture);
+                nextLectureText.setText(lecture);
             } else {
                 nextLectureText.setText("Bugün ders yok");
             }
@@ -171,6 +171,35 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupRatingButton(String userId) {
+        // Öncelikle Firebase'den bu kullanıcının o gün oy verip vermediğini kontrol et
+        ratingsRef.child(currentDateKey).child(userId)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists()) {
+                            // Daha önce oy verilmiş, rating al, göster ve etkileşimi kapat
+                            Float rating = snapshot.getValue(Float.class);
+                            if (rating != null) {
+                                ratingBar.setRating(rating);
+                            }
+                            ratingBar.setIsIndicator(true);
+                            sendVoteButton.setEnabled(false);
+                            sendVoteButton.setText("Puan Verildi");
+                        } else {
+                            // Daha önce oy verilmemiş, butonu aktif et ve tıklanabilir bırak
+                            sendVoteButton.setEnabled(true);
+                            sendVoteButton.setText("Puan Ver");
+                            ratingBar.setIsIndicator(false);
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        error.toException().printStackTrace();
+                    }
+                });
+
+        // Butonun click listener'ı
         sendVoteButton.setOnClickListener(v -> {
             float rating = ratingBar.getRating();
             if (rating < 1 || rating > 5) {
@@ -183,6 +212,7 @@ public class HomeFragment extends Fragment {
                         Toast.makeText(getContext(), "Puanınız kaydedildi", Toast.LENGTH_SHORT).show();
                         sendVoteButton.setEnabled(false);
                         sendVoteButton.setText("Puan Verildi");
+                        ratingBar.setIsIndicator(true);
                     })
                     .addOnFailureListener(e -> {
                         Toast.makeText(getContext(), "Puan kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -190,6 +220,7 @@ public class HomeFragment extends Fragment {
                     });
         });
     }
+
 
     private void calculateAndDisplayAverageRating(DataSnapshot snapshot) {
         if (snapshot.exists() && snapshot.getChildrenCount() > 0) {

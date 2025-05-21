@@ -48,7 +48,8 @@
                 android:layout_height="wrap_content"
                 android:text="Tarih"
                 android:textColor="@color/black"
-                android:textSize="40dp"
+                android:textSize="28dp"
+                android:layout_marginTop="8dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"/>
@@ -74,7 +75,7 @@
                 android:contentDescription="Önceki gün"
                 android:scaleType="centerInside"
                 app:layout_constraintTop_toTopOf="@id/recycler_meals"
-                app:layout_constraintBottom_toBottomOf="@id/recycler_meals"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 android:layout_marginStart="4dp" />
 
@@ -88,7 +89,7 @@
                 android:contentDescription="Sonraki gün"
                 android:scaleType="centerInside"
                 app:layout_constraintTop_toTopOf="@id/recycler_meals"
-                app:layout_constraintBottom_toBottomOf="@id/recycler_meals"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 android:layout_marginEnd="4dp" />
 
@@ -111,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:text="Toplam: 0 kcal"
                 android:textColor="@color/black"
-                android:textSize="18sp"
+                android:textSize="16dp"
                 android:textStyle="bold"
                 android:gravity="start"
                 android:padding="8dp"

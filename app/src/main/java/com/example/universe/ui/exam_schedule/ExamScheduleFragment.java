@@ -25,8 +25,6 @@ public class ExamScheduleFragment extends Fragment {
         binding = FragmentExamScheduleBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        final TextView textView = binding.textExamSchedule;
-        examScheduleViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
         return root;
     }
 

@@ -13,6 +13,8 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -76,11 +78,22 @@ public class CourseScheduleViewModel extends ViewModel {
                     filtered.add(course);
                 }
             }
+
+            // Başlangıç saatine göre sıralama
+            filtered.sort((c1, c2) -> {
+                try {
+                    return parseTime(c1.getStartTime()).compareTo(parseTime(c2.getStartTime()));
+                } catch (Exception e) {
+                    return 0; // Hatalı zaman varsa sıralamayı bozmamak için eşit say
+                }
+            });
+
             filteredCoursesLiveData.postValue(filtered);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
 
     public void addCourse(Course course) {
         try {
@@ -117,6 +130,11 @@ public class CourseScheduleViewModel extends ViewModel {
                         error.toException().printStackTrace();
                     }
                 });
+    }
+
+    private LocalTime parseTime(String timeStr) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
+        return LocalTime.parse(timeStr, formatter);
     }
 
     public void setSelectedDay(String day) {

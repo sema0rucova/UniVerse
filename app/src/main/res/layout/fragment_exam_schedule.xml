@@ -44,12 +44,13 @@
             <!-- Başlık: Sınav Takvimi -->
             <TextView
                 android:id="@+id/text_exam_schedule"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="Sınav Takvimi"
+                android:gravity="center"
                 android:textColor="@android:color/black"
-                android:textSize="30sp"
-                android:textStyle="bold"
+                android:textSize="28dp"
+                android:layout_marginTop="8dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"/>

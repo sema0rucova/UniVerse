@@ -155,11 +155,11 @@ public class HomeViewModel extends AndroidViewModel {
                 if (obj.getString("tarih").equals(currentDate)) {
                     List<MenuItem> meals = new ArrayList<>();
 
-                    meals.add(new MenuItem("Çorba: " + obj.getString("corba"), 0));
-                    meals.add(new MenuItem("Ana Yemek: " + obj.getString("ana_yemek"), 0));
-                    meals.add(new MenuItem("Alternatif: " + obj.getString("alternatif_yemek"), 0));
-                    meals.add(new MenuItem("Yardımcı: " + obj.getString("yardimci_yemek"), 0));
-                    meals.add(new MenuItem("Tatlı: " + obj.getString("tatli"), 0));
+                    meals.add(new MenuItem(obj.getString("corba"), 0));
+                    meals.add(new MenuItem(obj.getString("ana_yemek"), 0));
+                    meals.add(new MenuItem(obj.getString("alternatif_yemek"), 0));
+                    meals.add(new MenuItem(obj.getString("yardimci_yemek"), 0));
+                    meals.add(new MenuItem(obj.getString("tatli"), 0));
 
                     todayMeals.setValue(meals);
                     totalCalories.setValue(obj.optInt("kalori", 0));
