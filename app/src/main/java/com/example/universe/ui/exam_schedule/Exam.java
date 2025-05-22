@@ -1,9 +1,8 @@
-// com/example/universe/model/Exam.java
 package com.example.universe.ui.exam_schedule;
 
-public class Exam {
+public class Exam implements Comparable<Exam> {
     private String name;
-    private String date;
+    private String date; // Örn: "2025-06-15"
 
     public Exam(String name, String date) {
         this.name = name;
@@ -16,5 +15,10 @@ public class Exam {
 
     public String getDate() {
         return date;
+    }
+
+    @Override
+    public int compareTo(Exam other) {
+        return this.date.compareTo(other.date); // String tarih sıralaması
     }
 }

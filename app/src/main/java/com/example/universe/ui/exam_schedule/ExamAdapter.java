@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.universe.R;
-import com.example.universe.ui.exam_schedule.Exam;
 
 import java.util.List;
 
@@ -17,12 +16,12 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
 
     private List<Exam> examList;
 
-    public ExamAdapter(Object examList) {
-        this.examList = (List<Exam>) examList;
+    public ExamAdapter(List<Exam> examList) {
+        this.examList = examList;
     }
 
-    public void updateList(Object newList) {
-        this.examList = (List<Exam>) newList;
+    public void updateList(List<Exam> newList) {
+        this.examList = newList;
         notifyDataSetChanged();
     }
 
@@ -42,7 +41,7 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
 
     @Override
     public int getItemCount() {
-        return examList.size();
+        return examList != null ? examList.size() : 0;
     }
 
     static class ExamViewHolder extends RecyclerView.ViewHolder {
