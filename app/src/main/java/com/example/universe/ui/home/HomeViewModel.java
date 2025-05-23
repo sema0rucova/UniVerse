@@ -34,7 +34,8 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<List<MenuItem>> todayMeals = new MutableLiveData<>();
     private final MutableLiveData<Integer> totalCalories = new MutableLiveData<>();
     private final MutableLiveData<String> nextLecture = new MutableLiveData<>();
-    private DatabaseReference coursesRef;
+    private final MutableLiveData<List<Exam>> upcomingExams = new MutableLiveData<>();
+    private final MutableLiveData<Exam> closestExam = new MutableLiveData<>();
 
     public HomeViewModel(@NonNull Application application) {
         super(application);
@@ -60,6 +61,14 @@ public class HomeViewModel extends AndroidViewModel {
         return nextLecture;
     }
 
+    public LiveData<List<Exam>> getUpcomingExams() {
+        return upcomingExams;
+    }
+
+    public LiveData<Exam> getClosestExam() {
+        return closestExam;
+    }
+
     private void updateDate() {
         SimpleDateFormat sdf = new SimpleDateFormat("d MMMM yyyy EEEE", new Locale("tr", "TR"));
         String currentDate = sdf.format(new Date());
@@ -68,19 +77,18 @@ public class HomeViewModel extends AndroidViewModel {
 
     private void setupCourseListener() {
         String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        coursesRef = FirebaseDatabase.getInstance().getReference("Courses").child(userId);
+        DatabaseReference coursesRef = FirebaseDatabase.getInstance().getReference("Courses").child(userId);
 
         coursesRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                String currentDay = todayDate.getValue().split(" ")[3]; // "21 Mayıs 2025 Çarşamba" -> "Çarşamba"
+                String currentDay = todayDate.getValue().split(" ")[3];
                 String currentTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
 
                 String closestUpcomingLecture = null;
                 String closestTime = null;
                 long minTimeDifference = Long.MAX_VALUE;
 
-                // Bugünün İLK dersini bulmak için
                 String firstLectureName = null;
                 String firstLectureTime = null;
                 long earliestTime = Long.MAX_VALUE;
@@ -95,14 +103,12 @@ public class HomeViewModel extends AndroidViewModel {
                         long currentTimeInMinutes = convertTimeToMinutes(currentTime);
                         long timeDifference = lectureTime - currentTimeInMinutes;
 
-                        // 1. Öncelikle gelecekteki en yakın dersi bul
                         if (timeDifference >= 0 && timeDifference < minTimeDifference) {
                             minTimeDifference = timeDifference;
                             closestUpcomingLecture = name;
                             closestTime = startTime;
                         }
 
-                        // 2. Bugünün en erken dersini de kaydet
                         if (lectureTime < earliestTime) {
                             earliestTime = lectureTime;
                             firstLectureName = name;
@@ -111,7 +117,6 @@ public class HomeViewModel extends AndroidViewModel {
                     }
                 }
 
-                // Eğer gelecekte ders varsa onu göster, yoksa en erken dersi göster
                 if (closestUpcomingLecture != null) {
                     nextLecture.postValue(closestUpcomingLecture + " " + closestTime);
                 } else if (firstLectureName != null) {
@@ -135,7 +140,7 @@ public class HomeViewModel extends AndroidViewModel {
             int minute = Integer.parseInt(parts[1]);
             return hour * 60 + minute;
         } catch (Exception e) {
-            return Long.MAX_VALUE; // Hata durumunda en büyük değeri dön
+            return Long.MAX_VALUE;
         }
     }
 
@@ -174,11 +179,7 @@ public class HomeViewModel extends AndroidViewModel {
             todayMeals.setValue(new ArrayList<>());
         }
     }
-    private MutableLiveData<List<Exam>> upcomingExams = new MutableLiveData<>();
 
-    public LiveData<List<Exam>> getUpcomingExams() {
-        return upcomingExams;
-    }
     private void loadUpcomingExams() {
         String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
         DatabaseReference examsRef = FirebaseDatabase.getInstance().getReference("ExamSchedule").child(userId);
@@ -198,17 +199,21 @@ public class HomeViewModel extends AndroidViewModel {
                     }
                 }
 
-                // Sınav tarihine göre sırala
                 exams.sort((e1, e2) -> e1.getDate().compareTo(e2.getDate()));
                 upcomingExams.setValue(exams);
+
+                if (!exams.isEmpty()) {
+                    closestExam.setValue(exams.get(0));
+                } else {
+                    closestExam.setValue(null);
+                }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                upcomingExams.setValue(new ArrayList<>()); // Hata durumunda boş liste göster
+                upcomingExams.setValue(new ArrayList<>());
+                closestExam.setValue(null);
             }
         });
     }
-
-
 }

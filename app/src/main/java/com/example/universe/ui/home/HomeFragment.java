@@ -17,9 +17,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.universe.R;
-import com.example.universe.ui.exam_schedule.Exam;
-import com.example.universe.ui.exam_schedule.ExamAdapter;
-import com.example.universe.ui.exam_schedule.ExamScheduleViewModel;
 import com.example.universe.ui.menu.MenuAdapter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
@@ -29,7 +26,6 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 
@@ -41,15 +37,11 @@ public class HomeFragment extends Fragment {
     private RatingBar ratingBar;
     private Button sendVoteButton;
     private TextView averageRatingText;
+    private TextView upcomingExamText;
     private TextView nextLectureText;
     private DatabaseReference ratingsRef;
     private FirebaseAuth mAuth;
     private String currentDateKey;
-
-    private RecyclerView examsRecyclerView;
-    private ExamAdapter examsAdapter;
-    private TextView nextExamText;
-    private ExamScheduleViewModel examScheduleViewModel;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -60,33 +52,9 @@ public class HomeFragment extends Fragment {
         bindViews(view);
         setupDate();
         setupRecyclerView(view);
-
-        examsRecyclerView = view.findViewById(R.id.examsRecyclerView);
-        examsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()) {
-            @Override
-            public boolean canScrollVertically() {
-                return false; // iç içe kaymayı engeller
-            }
-        });
-        examsAdapter = new ExamAdapter(new ArrayList<>());
-        examsRecyclerView.setAdapter(examsAdapter);
-
         setupViewModel();
         setupRatingSystem();
-        //
-        examScheduleViewModel = new ViewModelProvider(this).get(ExamScheduleViewModel.class);
 
-        examScheduleViewModel.getExamList().observe(getViewLifecycleOwner(), exams -> {
-            if (exams != null && !exams.isEmpty()) {
-                Exam nextExam = exams.get(0); // Tarih sırasına göre sıralanmış olmalı
-                String examText = nextExam.getName() + " - " + nextExam.getDate() ;
-                nextExamText.setText(examText);
-            } else {
-                nextExamText.setText("Yaklaşan sınav bulunamadı");
-            }
-        });
-
-        //
         return view;
     }
 
@@ -96,12 +64,11 @@ public class HomeFragment extends Fragment {
     }
 
     private void bindViews(View view) {
+        upcomingExamText = view.findViewById(R.id.upcoming_exam);
         nextLectureText = view.findViewById(R.id.next_lecture);
         ratingBar = view.findViewById(R.id.ratingBar_menu);
         sendVoteButton = view.findViewById(R.id.send_vote);
         averageRatingText = view.findViewById(R.id.text_average_rating);
-        nextExamText = view.findViewById(R.id.text_upcoming_exam);
-
     }
 
     private void setupDate() {
@@ -135,13 +102,22 @@ public class HomeFragment extends Fragment {
             ((TextView) getView().findViewById(R.id.text_total_calories)).setText("Toplam: " + kcal + " kcal");
         });
 
-
-        homeViewModel.getUpcomingExams().observe(getViewLifecycleOwner(), exams -> {
-            if (exams != null && !exams.isEmpty()) {
-                examsAdapter.setExams(exams);
+        homeViewModel.getNextLecture().observe(getViewLifecycleOwner(), lecture -> {
+            if (lecture != null && !lecture.isEmpty()) {
+                nextLectureText.setText(lecture);
+            } else {
+                nextLectureText.setText("Bugün ders yok");
             }
         });
 
+        homeViewModel.getClosestExam().observe(getViewLifecycleOwner(), exam -> {
+            if (exam != null) {
+                String displayText = exam.getName() + " - " + exam.getDate();
+                upcomingExamText.setText(displayText);
+            } else {
+                upcomingExamText.setText("Yaklaşan sınav yok");
+            }
+        });
     }
 
     private void setupRatingSystem() {
@@ -285,5 +261,4 @@ public class HomeFragment extends Fragment {
             averageRatingText.setText("Henüz puan yok");
         }
     }
-
 }
