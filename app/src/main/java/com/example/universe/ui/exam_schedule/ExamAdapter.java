@@ -3,6 +3,7 @@ package com.example.universe.ui.exam_schedule;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,6 +20,22 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
     public ExamAdapter(List<Exam> examList) {
         this.examList = examList;
     }
+    public interface OnDeleteClickListener {
+        void onDeleteClick(Exam exam);
+    }
+
+    private OnDeleteClickListener onDeleteClickListener;
+
+    public void setOnDeleteClickListener(OnDeleteClickListener listener) {
+        this.onDeleteClickListener = listener;
+    }
+
+
+    public void setExams(List<Exam> exams) {
+        this.examList = exams;
+        notifyDataSetChanged();
+    }
+
 
     public void updateList(List<Exam> newList) {
         this.examList = newList;
@@ -37,6 +54,12 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
         Exam exam = examList.get(position);
         holder.name.setText(exam.getName());
         holder.date.setText(exam.getDate());
+
+        holder.deleteButton.setOnClickListener(v -> {
+            if (onDeleteClickListener != null) {
+                onDeleteClickListener.onDeleteClick(exam);
+            }
+        });
     }
 
     @Override
@@ -47,10 +70,13 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
     static class ExamViewHolder extends RecyclerView.ViewHolder {
         TextView name, date;
 
+        ImageView deleteButton;
         public ExamViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.text_exam_name);
             date = itemView.findViewById(R.id.text_exam_date);
+            deleteButton = itemView.findViewById(R.id.button_delete_exam);
         }
     }
+
 }

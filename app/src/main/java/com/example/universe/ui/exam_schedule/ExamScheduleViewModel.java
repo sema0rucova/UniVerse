@@ -54,13 +54,18 @@ public class ExamScheduleViewModel extends ViewModel {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 List<Exam> exams = new ArrayList<>();
+                String todayStr = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(new java.util.Date());
+
                 for (DataSnapshot examSnapshot : snapshot.getChildren()) {
                     Exam exam = examSnapshot.getValue(Exam.class);
-                    if (exam != null) {
+                    if (exam != null && exam.getDate() != null && exam.getDate().compareTo(todayStr) >= 0) {
                         exams.add(exam);
                     }
                 }
-                Collections.sort(exams);
+
+                // Tarihe göre sırala (eğer Exam Comparable implement etmiyorsa burada yap)
+                exams.sort((e1, e2) -> e1.getDate().compareTo(e2.getDate()));
+
                 examList.postValue(exams);
             }
 
@@ -70,4 +75,5 @@ public class ExamScheduleViewModel extends ViewModel {
             }
         });
     }
+
 }

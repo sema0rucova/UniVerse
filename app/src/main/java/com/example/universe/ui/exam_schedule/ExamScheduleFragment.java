@@ -17,6 +17,9 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.universe.databinding.FragmentExamScheduleBinding;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.ArrayList;
 
@@ -42,6 +45,10 @@ public class ExamScheduleFragment extends Fragment {
         binding.recyclerExamSchedule.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerExamSchedule.setAdapter(adapter);
 
+        adapter.setOnDeleteClickListener(exam -> {
+            deleteExam(exam);
+        });
+
         viewModel.getExamList().observe(getViewLifecycleOwner(), exams -> {
             if (exams != null) {
                 adapter.updateList(exams);
@@ -52,6 +59,7 @@ public class ExamScheduleFragment extends Fragment {
         });
 
         binding.fabAddSchedule.setOnClickListener(v -> showAddExamDialog());
+
     }
 
     private void showAddExamDialog() {
@@ -102,4 +110,20 @@ public class ExamScheduleFragment extends Fragment {
         super.onDestroyView();
         binding = null;
     }
+    
+    private void deleteExam(Exam exam) {
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        DatabaseReference ref = FirebaseDatabase.getInstance()
+                .getReference("ExamSchedule")
+                .child(userId)
+                .child(exam.getName()); // exam'in ID’si varsa
+
+        ref.removeValue().addOnSuccessListener(aVoid -> {
+            Toast.makeText(getContext(), "Sınav silindi", Toast.LENGTH_SHORT).show();
+        }).addOnFailureListener(e -> {
+            Toast.makeText(getContext(), "Silinemedi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        });
+    }
+
+
 }

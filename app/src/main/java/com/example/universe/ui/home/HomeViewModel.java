@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.universe.ui.exam_schedule.Exam;
 import com.example.universe.ui.menu.MenuItem;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
@@ -40,6 +41,7 @@ public class HomeViewModel extends AndroidViewModel {
         updateDate();
         loadTodayMealsFromJson();
         setupCourseListener();
+        loadUpcomingExams();
     }
 
     public LiveData<String> getTodayDate() {
@@ -172,4 +174,41 @@ public class HomeViewModel extends AndroidViewModel {
             todayMeals.setValue(new ArrayList<>());
         }
     }
+    private MutableLiveData<List<Exam>> upcomingExams = new MutableLiveData<>();
+
+    public LiveData<List<Exam>> getUpcomingExams() {
+        return upcomingExams;
+    }
+    private void loadUpcomingExams() {
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        DatabaseReference examsRef = FirebaseDatabase.getInstance().getReference("ExamSchedule").child(userId);
+
+        examsRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<Exam> exams = new ArrayList<>();
+                String todayStr = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+
+                for (DataSnapshot examSnapshot : snapshot.getChildren()) {
+                    Exam exam = examSnapshot.getValue(Exam.class);
+
+                    if (exam != null && exam.getDate() != null && exam.getDate().compareTo(todayStr) >= 0) {
+                        exam.setKey(examSnapshot.getKey());
+                        exams.add(exam);
+                    }
+                }
+
+                // Sınav tarihine göre sırala
+                exams.sort((e1, e2) -> e1.getDate().compareTo(e2.getDate()));
+                upcomingExams.setValue(exams);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                upcomingExams.setValue(new ArrayList<>()); // Hata durumunda boş liste göster
+            }
+        });
+    }
+
+
 }
