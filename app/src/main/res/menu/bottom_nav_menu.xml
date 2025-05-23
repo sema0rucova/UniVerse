@@ -5,7 +5,7 @@
 
     <item
         android:id="@+id/navigation_material_chat"
-        android:icon="@drawable/material"
+        android:icon="@drawable/chat"
         android:title="@string/title_material_chat" />
 
     <item

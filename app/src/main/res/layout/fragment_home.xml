@@ -182,20 +182,7 @@
                 app:layout_constraintTop_toBottomOf="@id/menu_of_the_day_container"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
-
-
-                <ImageButton
-                    android:id="@+id/previous"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@android:color/transparent"
-                    android:src="@drawable/previous"
-                    android:scaleType="centerInside"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/text_upcoming_exam"
-                    app:layout_constraintTop_toTopOf="@id/text_upcoming_exam"
-                    app:layout_constraintBottom_toBottomOf="@id/text_upcoming_exam"/>
-
+                
                 <TextView
                     android:id="@+id/text_upcoming_exam"
                     android:layout_width="wrap_content"
@@ -208,18 +195,6 @@
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"/>
-
-                <ImageButton
-                    android:id="@+id/next"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@android:color/transparent"
-                    android:src="@drawable/next"
-                    android:scaleType="centerInside"
-                    app:layout_constraintStart_toEndOf="@id/text_upcoming_exam"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/text_upcoming_exam"
-                    app:layout_constraintBottom_toBottomOf="@id/text_upcoming_exam"/>
 
                 <TextView
                     android:id="@+id/upcoming_exam"

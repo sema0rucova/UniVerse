@@ -113,11 +113,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|bottom"
-                android:src="@drawable/add"
+                android:src="@android:drawable/ic_input_add"
                 app:fabSize="normal"
                 android:elevation="0dp"
                 android:layout_margin="8dp"
-                app:tint="@android:color/white"
+                app:tint="@color/white"
                 app:layout_constraintEnd_toEndOf="@id/inner_layout"
                 app:layout_constraintBottom_toBottomOf="@id/inner_layout"
                 android:contentDescription="Ders Programı Ekle" />
