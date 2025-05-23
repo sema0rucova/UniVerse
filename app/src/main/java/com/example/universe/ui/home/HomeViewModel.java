@@ -34,7 +34,6 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<List<MenuItem>> todayMeals = new MutableLiveData<>();
     private final MutableLiveData<Integer> totalCalories = new MutableLiveData<>();
     private final MutableLiveData<String> nextLecture = new MutableLiveData<>();
-    private final MutableLiveData<List<Exam>> upcomingExams = new MutableLiveData<>();
     private final MutableLiveData<Exam> closestExam = new MutableLiveData<>();
 
     public HomeViewModel(@NonNull Application application) {
@@ -42,7 +41,7 @@ public class HomeViewModel extends AndroidViewModel {
         updateDate();
         loadTodayMealsFromJson();
         setupCourseListener();
-        loadUpcomingExams();
+        setupExamListener();
     }
 
     public LiveData<String> getTodayDate() {
@@ -59,10 +58,6 @@ public class HomeViewModel extends AndroidViewModel {
 
     public LiveData<String> getNextLecture() {
         return nextLecture;
-    }
-
-    public LiveData<List<Exam>> getUpcomingExams() {
-        return upcomingExams;
     }
 
     public LiveData<Exam> getClosestExam() {
@@ -133,6 +128,41 @@ public class HomeViewModel extends AndroidViewModel {
         });
     }
 
+    private void setupExamListener() {
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        DatabaseReference examsRef = FirebaseDatabase.getInstance().getReference("Exams").child(userId);
+
+        examsRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<Exam> upcomingExams = new ArrayList<>();
+                String todayStr = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+
+                for (DataSnapshot examSnapshot : snapshot.getChildren()) {
+                    Exam exam = examSnapshot.getValue(Exam.class);
+                    if (exam != null && exam.getDate() != null && exam.getDate().compareTo(todayStr) >= 0) {
+                        exam.setKey(examSnapshot.getKey());
+                        upcomingExams.add(exam);
+                    }
+                }
+
+                // Tarihe göre sırala (en yakın tarih en başta olacak)
+                upcomingExams.sort((e1, e2) -> e1.getDate().compareTo(e2.getDate()));
+
+                if (!upcomingExams.isEmpty()) {
+                    closestExam.postValue(upcomingExams.get(0));
+                } else {
+                    closestExam.postValue(null);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                closestExam.postValue(null);
+            }
+        });
+    }
+
     private long convertTimeToMinutes(String time) {
         try {
             String[] parts = time.split(":");
@@ -178,42 +208,5 @@ public class HomeViewModel extends AndroidViewModel {
             totalCalories.setValue(0);
             todayMeals.setValue(new ArrayList<>());
         }
-    }
-
-    private void loadUpcomingExams() {
-        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        DatabaseReference examsRef = FirebaseDatabase.getInstance().getReference("ExamSchedule").child(userId);
-
-        examsRef.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                List<Exam> exams = new ArrayList<>();
-                String todayStr = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-
-                for (DataSnapshot examSnapshot : snapshot.getChildren()) {
-                    Exam exam = examSnapshot.getValue(Exam.class);
-
-                    if (exam != null && exam.getDate() != null && exam.getDate().compareTo(todayStr) >= 0) {
-                        exam.setKey(examSnapshot.getKey());
-                        exams.add(exam);
-                    }
-                }
-
-                exams.sort((e1, e2) -> e1.getDate().compareTo(e2.getDate()));
-                upcomingExams.setValue(exams);
-
-                if (!exams.isEmpty()) {
-                    closestExam.setValue(exams.get(0));
-                } else {
-                    closestExam.setValue(null);
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                upcomingExams.setValue(new ArrayList<>());
-                closestExam.setValue(null);
-            }
-        });
     }
 }

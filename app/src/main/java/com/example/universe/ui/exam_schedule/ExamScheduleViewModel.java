@@ -9,9 +9,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.*;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 public class ExamScheduleViewModel extends ViewModel {
 
@@ -38,13 +37,10 @@ public class ExamScheduleViewModel extends ViewModel {
         if (examsRef != null) {
             String examId = examsRef.push().getKey();
             if (examId != null) {
+                exam.setKey(examId); // Anahtar ekleniyor
                 examsRef.child(examId).setValue(exam)
-                        .addOnSuccessListener(aVoid -> {
-                            // Başarıyla eklendi, loadExams çağrılmasına gerek yok çünkü ValueEventListener tetiklenecek
-                        })
-                        .addOnFailureListener(e -> {
-                            e.printStackTrace();
-                        });
+                        .addOnSuccessListener(aVoid -> {})
+                        .addOnFailureListener(Throwable::printStackTrace);
             }
         }
     }
@@ -54,18 +50,17 @@ public class ExamScheduleViewModel extends ViewModel {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 List<Exam> exams = new ArrayList<>();
-                String todayStr = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(new java.util.Date());
+                String todayStr = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
 
                 for (DataSnapshot examSnapshot : snapshot.getChildren()) {
                     Exam exam = examSnapshot.getValue(Exam.class);
                     if (exam != null && exam.getDate() != null && exam.getDate().compareTo(todayStr) >= 0) {
+                        exam.setKey(examSnapshot.getKey()); // Anahtar setleniyor
                         exams.add(exam);
                     }
                 }
 
-                // Tarihe göre sırala (eğer Exam Comparable implement etmiyorsa burada yap)
-                exams.sort((e1, e2) -> e1.getDate().compareTo(e2.getDate()));
-
+                exams.sort(Comparator.comparing(Exam::getDate));
                 examList.postValue(exams);
             }
 
@@ -75,5 +70,4 @@ public class ExamScheduleViewModel extends ViewModel {
             }
         });
     }
-
 }

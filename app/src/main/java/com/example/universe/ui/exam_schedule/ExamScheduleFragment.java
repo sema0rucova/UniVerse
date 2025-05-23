@@ -45,9 +45,7 @@ public class ExamScheduleFragment extends Fragment {
         binding.recyclerExamSchedule.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerExamSchedule.setAdapter(adapter);
 
-        adapter.setOnDeleteClickListener(exam -> {
-            deleteExam(exam);
-        });
+        adapter.setOnDeleteClickListener(this::deleteExam);
 
         viewModel.getExamList().observe(getViewLifecycleOwner(), exams -> {
             if (exams != null) {
@@ -59,7 +57,6 @@ public class ExamScheduleFragment extends Fragment {
         });
 
         binding.fabAddSchedule.setOnClickListener(v -> showAddExamDialog());
-
     }
 
     private void showAddExamDialog() {
@@ -105,18 +102,19 @@ public class ExamScheduleFragment extends Fragment {
         builder.create().show();
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
-    }
-    
     private void deleteExam(Exam exam) {
         String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        String examKey = exam.getKey();
+
+        if (examKey == null) {
+            Toast.makeText(getContext(), "Sınav anahtarı bulunamadı", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         DatabaseReference ref = FirebaseDatabase.getInstance()
-                .getReference("ExamSchedule")
+                .getReference("Exams")
                 .child(userId)
-                .child(exam.getName()); // exam'in ID’si varsa
+                .child(examKey);
 
         ref.removeValue().addOnSuccessListener(aVoid -> {
             Toast.makeText(getContext(), "Sınav silindi", Toast.LENGTH_SHORT).show();
@@ -125,5 +123,9 @@ public class ExamScheduleFragment extends Fragment {
         });
     }
 
-
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 }

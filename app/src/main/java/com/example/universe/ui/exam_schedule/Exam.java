@@ -22,10 +22,16 @@ public class Exam implements Comparable<Exam> {
         return date;
     }
 
+    public String getKey() {
+        return key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
+    }
+
     @Override
     public int compareTo(Exam other) {
         return this.date.compareTo(other.date);
     }
-    public String getKey() { return key; }
-    public void setKey(String key) { this.key = key; }
 }

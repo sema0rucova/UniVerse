@@ -20,6 +20,7 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
     public ExamAdapter(List<Exam> examList) {
         this.examList = examList;
     }
+
     public interface OnDeleteClickListener {
         void onDeleteClick(Exam exam);
     }
@@ -29,13 +30,6 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
     public void setOnDeleteClickListener(OnDeleteClickListener listener) {
         this.onDeleteClickListener = listener;
     }
-
-
-    public void setExams(List<Exam> exams) {
-        this.examList = exams;
-        notifyDataSetChanged();
-    }
-
 
     public void updateList(List<Exam> newList) {
         this.examList = newList;
@@ -69,8 +63,8 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
 
     static class ExamViewHolder extends RecyclerView.ViewHolder {
         TextView name, date;
-
         ImageView deleteButton;
+
         public ExamViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.text_exam_name);
@@ -78,5 +72,4 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
             deleteButton = itemView.findViewById(R.id.button_delete_exam);
         }
     }
-
 }

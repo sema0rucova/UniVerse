@@ -93,15 +93,19 @@ public class HomeFragment extends Fragment {
                 ViewModelProvider.AndroidViewModelFactory.getInstance(requireActivity().getApplication()))
                 .get(HomeViewModel.class);
 
+        // Bugünün tarihini gözle
         homeViewModel.getTodayDate().observe(getViewLifecycleOwner(),
                 date -> ((TextView) getView().findViewById(R.id.text_today_date)).setText(date));
 
+        // Yemek listesini gözle
         homeViewModel.getTodayMeals().observe(getViewLifecycleOwner(), menuAdapter::setItems);
 
+        // Toplam kaloriyi gözle
         homeViewModel.getTotalCalories().observe(getViewLifecycleOwner(), kcal -> {
             ((TextView) getView().findViewById(R.id.text_total_calories)).setText("Toplam: " + kcal + " kcal");
         });
 
+        // Sonraki dersi gözle
         homeViewModel.getNextLecture().observe(getViewLifecycleOwner(), lecture -> {
             if (lecture != null && !lecture.isEmpty()) {
                 nextLectureText.setText(lecture);
@@ -110,6 +114,7 @@ public class HomeFragment extends Fragment {
             }
         });
 
+        // Yaklaşan sınavı gözle
         homeViewModel.getClosestExam().observe(getViewLifecycleOwner(), exam -> {
             if (exam != null) {
                 String displayText = exam.getName() + " - " + exam.getDate();
@@ -182,13 +187,11 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupRatingButton(String userId) {
-        // Öncelikle Firebase'den bu kullanıcının o gün oy verip vermediğini kontrol et
         ratingsRef.child(currentDateKey).child(userId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         if (snapshot.exists()) {
-                            // Daha önce oy verilmiş, rating al, göster ve etkileşimi kapat
                             Float rating = snapshot.getValue(Float.class);
                             if (rating != null) {
                                 ratingBar.setRating(rating);
@@ -197,7 +200,6 @@ public class HomeFragment extends Fragment {
                             sendVoteButton.setEnabled(false);
                             sendVoteButton.setText("Puan Verildi");
                         } else {
-                            // Daha önce oy verilmemiş, butonu aktif et ve tıklanabilir bırak
                             sendVoteButton.setEnabled(true);
                             sendVoteButton.setText("Puan Ver");
                             ratingBar.setIsIndicator(false);
@@ -210,7 +212,6 @@ public class HomeFragment extends Fragment {
                     }
                 });
 
-        // Butonun click listener'ı
         sendVoteButton.setOnClickListener(v -> {
             float rating = ratingBar.getRating();
             if (rating < 1 || rating > 5) {
@@ -231,7 +232,6 @@ public class HomeFragment extends Fragment {
                     });
         });
     }
-
 
     private void calculateAndDisplayAverageRating(DataSnapshot snapshot) {
         if (snapshot.exists() && snapshot.getChildrenCount() > 0) {
